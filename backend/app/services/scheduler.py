@@ -4,7 +4,7 @@ from apscheduler.triggers.cron import CronTrigger
 from hashlib import sha256
 import time
 import threading
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from app.core.config import settings
