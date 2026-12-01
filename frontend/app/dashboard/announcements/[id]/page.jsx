@@ -33,7 +33,7 @@ export default function AnnouncementDetailPage() {
       <header className="flex items-center gap-4">
         <Link href="/dashboard/announcements" className="grid size-10 shrink-0 place-items-center rounded-lg border border-line bg-white text-muted transition hover:bg-paper hover:text-ink" aria-label="Back to announcements"><Icon name="arrowLeft" size={16}/></Link>
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Activity & updates</p>
+          <p className="text-xs font-semibold text-muted">Activity & updates</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">{announcement.title}</h1>
           <p className="mt-1 text-sm text-muted">Announcement details</p>
         </div>
@@ -41,17 +41,17 @@ export default function AnnouncementDetailPage() {
 
       <article className="rounded-xl border border-line bg-white p-5 shadow-sm sm:p-6">
         <div className="mb-5">
-          <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted">Published</p>
+          <p className="mb-1 text-xs font-medium text-muted">Published</p>
           <p className="text-sm text-ink">{publishedAt}</p>
         </div>
 
         <div className="mb-5">
-          <p className="mb-1 text-xs font-medium uppercase tracking-wide text-muted">Source</p>
+          <p className="mb-1 text-xs font-medium text-muted">Source</p>
           <p className="text-sm font-medium text-ink">{announcement.source || 'Unknown'}</p>
         </div>
 
         <div>
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">Content</p>
+          <p className="mb-2 text-xs font-medium text-muted">Content</p>
           <div className="whitespace-pre-wrap break-words rounded-lg bg-paper p-4 text-sm leading-6 text-ink">
             {announcement.content || 'No content'}
           </div>

@@ -7,7 +7,10 @@ import os
 import httpx
 from pypdf import PdfReader
 from PIL import Image
-import pytesseract
+try:
+    import pytesseract
+except ImportError:  # pragma: no cover - optional OCR dependency
+    pytesseract = None  # type: ignore[assignment]
 from app.core.config import settings
 from app.core.logging import logger
 
@@ -20,14 +23,15 @@ from app.schemas.coursework import AcademicRecordListItem
 
 router = APIRouter(prefix="/university", tags=["University"])
 
-for tesseract_path in (
-    r"C:\Program Files\Tesseract-OCR\tesseract.exe",
-    r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
-    os.path.expanduser(r"~\AppData\Local\Programs\Tesseract-OCR\tesseract.exe"),
-):
-    if os.path.exists(tesseract_path):
-        pytesseract.pytesseract.tesseract_cmd = tesseract_path
-        break
+if pytesseract is not None:
+    for tesseract_path in (
+        r"C:\Program Files\Tesseract-OCR\tesseract.exe",
+        r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
+        os.path.expanduser(r"~\AppData\Local\Programs\Tesseract-OCR\tesseract.exe"),
+    ):
+        if os.path.exists(tesseract_path):
+            pytesseract.pytesseract.tesseract_cmd = tesseract_path
+            break
 
 
 def _poppler_path() -> str | None:
@@ -41,6 +45,8 @@ def _poppler_path() -> str | None:
 
 
 def _ocr_image(image: Image.Image) -> str:
+    if pytesseract is None:
+        raise RuntimeError("OCR (pytesseract) is not installed")
     prepared = image.convert("L")
     if prepared.width * prepared.height < 4_000_000:
         prepared = prepared.resize((prepared.width * 2, prepared.height * 2))

@@ -1917,9 +1917,11 @@ def _ingest_report_data(
     captured_at = datetime.now(timezone.utc).isoformat()
     summary.update({"captured_at": captured_at, "source_url": clean_link, "page_title": report.get("title")})
 
-    # Save attendance records
+    # Save attendance records (scope external_id by user_id to prevent cross-user unique constraint collisions)
     for row in attendance_rows:
-        external_id = "portal-attendance:" + sha256(row["subject"].strip().lower().encode("utf-8")).hexdigest()
+        external_id = "portal-attendance:" + sha256(
+            f"{user_id}:{row['subject'].strip().lower()}".encode("utf-8")
+        ).hexdigest()
         course = CourseRepository(db).create_or_update({
             "user_id": user_id,
             "external_id": external_id,
@@ -2451,7 +2453,21 @@ def _sync_portal_for_user(uid: str, *, sync_timetable: bool = False):
             except Exception as http_err:
                 logger.warning("Fast HTTP portal sync failed or expired, falling back to browser: %s", http_err)
 
-        result = _scrape_report_thread(target_urls, _profile_dir(uid), uid)
+        try:
+            result = _scrape_report_thread(target_urls, _profile_dir(uid), uid)
+        except ModuleNotFoundError:
+            _set_portal_setting(
+                db,
+                uid,
+                "portal_session_status",
+                "REAUTH_REQUIRED",
+                "Portal session cookies expired or missing. Refresh cookies via the Chrome extension.",
+            )
+            db.commit()
+            return {
+                "status": "session_expired",
+                "error": "Portal session cookies expired or missing. Refresh your portal cookies using the Chrome extension.",
+            }
         if result.get("status") == "session_expired":
             _set_portal_setting(db, uid, "portal_session_status", "REAUTH_REQUIRED", "Portal sign-in needs renewal")
             db.commit()

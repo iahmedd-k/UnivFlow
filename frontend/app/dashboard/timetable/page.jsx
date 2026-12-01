@@ -322,7 +322,7 @@ export default function TimetablePage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] border-collapse text-left text-sm">
-              <thead className="bg-surface-secondary text-xs font-medium uppercase tracking-wide text-muted">
+              <thead className="bg-surface-secondary text-xs font-medium text-muted">
                 <tr>
                   <th scope="col" className="w-40 px-5 py-3">Time</th>
                   <th scope="col" className="px-5 py-3">Class</th>
@@ -389,7 +389,7 @@ export default function TimetablePage() {
       </section>
       {/* Add Lecture Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/25 p-4">
           <div className="bg-surface rounded-2xl max-w-md w-full p-6 shadow-xl border border-border animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-border-light mb-4">
               <h3 className="font-semibold text-heading text-base">Add class</h3>
@@ -507,7 +507,7 @@ export default function TimetablePage() {
 
       {/* Import Image Modal */}
       {showImportModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/25 p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-neutral-100 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-neutral-100 mb-4">
               <h3 className="font-bold text-neutral-900 text-sm">Import Timetable Image</h3>
@@ -550,7 +550,7 @@ export default function TimetablePage() {
                   type="button"
                   disabled={saving || !file}
                   onClick={handleParseFile}
-                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-neutral-900 text-white hover:bg-neutral-800 disabled:opacity-50 transition"
+                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-50 transition"
                 >
                   {saving ? 'Processing Image…' : 'Extract & Override'}
                 </button>
@@ -561,7 +561,7 @@ export default function TimetablePage() {
       )}
 
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/25 p-4">
           <section role="dialog" aria-modal="true" aria-labelledby="delete-class-heading" className="w-full max-w-sm rounded-xl border border-line bg-surface p-5 shadow-xl">
             <h2 id="delete-class-heading" className="text-base font-semibold text-heading">Delete this class?</h2>
             <p className="mt-2 text-sm leading-5 text-muted">This removes <strong className="font-medium text-heading">{deleteTarget.subject}</strong> from your timetable. This action cannot be undone.</p>
@@ -575,7 +575,7 @@ export default function TimetablePage() {
 
       {/* Clear Timetable Confirmation Modal */}
       {showClearConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/25 p-4">
           <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-neutral-100 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center gap-3 text-rose-600 mb-3">
               <span className="grid size-9 place-items-center rounded-xl bg-rose-50 text-rose-600"><Icon name="alert" size={18} /></span>

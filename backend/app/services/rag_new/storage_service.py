@@ -1,8 +1,12 @@
 import io
 from uuid import uuid4
 
-import cloudinary
-from cloudinary import uploader
+try:
+    import cloudinary
+    from cloudinary import uploader
+except ImportError:  # pragma: no cover - optional fallback storage SDK
+    cloudinary = None  # type: ignore[assignment]
+    uploader = None  # type: ignore[assignment]
 import httpx
 
 from app.core.config import settings
@@ -17,6 +21,8 @@ _cloudinary_configured = False
 
 def _ensure_cloudinary_config() -> None:
     global _cloudinary_configured
+    if cloudinary is None:
+        raise StorageError("Cloudinary SDK is not installed")
     if _cloudinary_configured:
         return
     cloudinary.config(

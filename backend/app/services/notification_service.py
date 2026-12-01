@@ -159,8 +159,6 @@ class NotificationService:
                 success = self._send_sms(notification)
             elif notification.channel == "whatsapp":
                 success = self._send_whatsapp(notification)
-            elif notification.channel == "push":
-                success = self._send_push(notification)
             else:
                 error = f"Unsupported channel: {notification.channel}"
                 success = False
@@ -342,11 +340,6 @@ class NotificationService:
         logger.warning(f"WhatsApp sending not implemented for notification {notification.id}")
         return False
 
-    def _send_push(self, notification: Notification) -> bool:
-        """Send push notification via FCM."""
-        # TODO: Implement FCM push notification
-        logger.warning(f"Push notification not implemented for notification {notification.id}")
-        return False
 
     def process_pending_notifications(self, limit: int = 50) -> int:
         """Process pending notifications that are due."""

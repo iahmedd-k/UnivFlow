@@ -5,9 +5,9 @@ Uniflow is an academic support platform with a Next.js frontend and a FastAPI ba
 ## Project boundaries
 
 - `frontend/` is the Next.js application and Vercel project root.
-- `backend/` contains the API, migrations, tests, Dockerfiles, and Azure deployment configuration.
-- PostgreSQL, Redis, and object storage are external services; Azure Compose does not run database or Redis containers.
-- Vercel deploys the frontend. GitHub Actions tests both applications and deploys backend images to Azure.
+- `backend/` contains the API, migrations, tests, Dockerfiles, and AWS deployment configuration.
+- PostgreSQL, Redis, and object storage are external services; the EC2 Compose stack does not run database or Redis containers.
+- Vercel deploys the frontend. GitHub Actions tests the backend, builds its Docker image, and transfers it to AWS EC2 over SSH.
 
 ## Local development
 
@@ -54,7 +54,7 @@ Assignment generation is Claude-only. Uniflow automates Claude.ai through the us
 - Next.js routes, components, and client helpers: `frontend/app/`.
 - Chrome companion extension source: `extension/`.
 - Architecture and deployment documentation: `docs/`.
-- Azure container and runtime configuration: `backend/deploy/`.
+- AWS EC2 container and runtime configuration: `backend/deploy/`.
 - Deployment steps: [docs/deployment.md](docs/deployment.md).
 
 Run frontend checks from `frontend/` (`npm run lint`, `npm run build`) and backend tests from `backend/` (`python -m pytest`).

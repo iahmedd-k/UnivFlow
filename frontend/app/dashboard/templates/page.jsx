@@ -204,16 +204,15 @@ export default function TemplatesPage() {
     <div className="max-w-none mx-auto space-y-4 pb-8">
       {(error || templatesQuery.error?.message) && <div role="alert" className="rounded-lg border border-rose-border bg-rose-bg px-4 py-3 text-sm text-rose">{error || templatesQuery.error.message}<button type="button" className="ml-2 font-semibold underline" onClick={() => loadTemplates()}>Retry</button></div>}
       {/* Top Banner Header */}
-      <div className="bg-gradient-to-r from-indigo-900 via-indigo-800 to-blue-900 rounded-2xl p-5 text-white shadow-xl relative overflow-hidden sm:p-6">
-        <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-white/5 skew-x-12 pointer-events-none transform translate-x-12"></div>
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="rounded-xl border border-line bg-surface p-5 sm:p-6">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="max-w-2xl">
-            <h1 className="text-3xl font-extrabold tracking-tight">Google Docs Report Templates</h1>
+            <h1 className="text-2xl font-semibold text-heading">Google Docs report templates</h1>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={() => setShowPreviewModal(true)}
-              className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-medium rounded-xl backdrop-blur-sm border border-white/20 transition-all flex items-center gap-2 shadow-sm text-sm"
+              className="px-4 py-2.5 bg-surface hover:bg-surface-secondary text-body font-medium rounded-lg border border-line transition-colors flex items-center gap-2 text-sm"
             >
               <Icon name="eye" size={15}/>
               <span>Preview Live Fill</span>
@@ -230,7 +229,7 @@ export default function TemplatesPage() {
                 setDocUrlInput('');
                 setShowCreate(true);
               }}
-              className="px-5 py-2.5 bg-indigo-500 hover:bg-indigo-400 text-white font-semibold rounded-xl shadow-lg hover:shadow-indigo-500/30 transition-all flex items-center gap-2 text-sm"
+              className="px-5 py-2.5 bg-violet hover:bg-violet-dark text-white font-medium rounded-lg transition-colors flex items-center gap-2 text-sm"
             >
               <Icon name="fileAdd" size={15}/>
               <span>Add New Template</span>
@@ -288,7 +287,7 @@ export default function TemplatesPage() {
 
         {/* Visual Template Structure Blueprint */}
         <div className="mt-6">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Cover Page Layout Preview</h3>
+          <h3 className="text-xs font-bold text-gray-400 mb-3">Cover Page Layout Preview</h3>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-gray-50/70 p-4 rounded-xl border border-gray-200/60 text-xs">
             <div className="p-3 bg-white rounded-lg border border-gray-200 shadow-2xs space-y-1">
               <span className="font-semibold text-indigo-700 block">1. Header</span>
@@ -325,7 +324,7 @@ export default function TemplatesPage() {
             </p>
           </div>
           {copiedTag && (
-            <span className="animate-pulse rounded-full border border-brand-border bg-brand-bg px-3 py-1.5 text-xs font-semibold text-brand-hover">
+            <span className="rounded-md border border-brand-border bg-brand-bg px-3 py-1.5 text-xs font-medium text-brand-hover">
               <Icon name="check" size={13}/> Copied {copiedTag}
             </span>
           )}
@@ -397,7 +396,7 @@ export default function TemplatesPage() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <h4 className="font-semibold text-gray-900 text-base">{t.name}</h4>
                       {t.is_default && (
-                        <span className="px-2 py-0.5 text-2xs font-bold uppercase tracking-wide bg-indigo-100 text-indigo-800 rounded-md">
+                        <span className="px-2 py-0.5 text-2xs font-bold bg-indigo-100 text-indigo-800 rounded-md">
                           Default
                         </span>
                       )}
@@ -442,7 +441,7 @@ export default function TemplatesPage() {
       {/* Add / Create Template Modal */}
       {showCreate && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/35"
           onClick={() => setShowCreate(false)}
         >
           <div
@@ -480,7 +479,7 @@ export default function TemplatesPage() {
 
               {/* Paste Google Doc URL or ID */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                <label className="block text-xs font-bold text-gray-700 mb-1.5">
                   Google Doc URL or Document ID *
                 </label>
                 <input
@@ -497,7 +496,7 @@ export default function TemplatesPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                <label className="block text-xs font-bold text-gray-700 mb-1.5">
                   Template Name *
                 </label>
                 <input
@@ -511,7 +510,7 @@ export default function TemplatesPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                <label className="block text-xs font-bold text-gray-700 mb-1.5">
                   Description
                 </label>
                 <textarea
@@ -525,7 +524,7 @@ export default function TemplatesPage() {
 
               {/* Search Google Drive Option */}
               <div className="pt-2 border-t border-gray-100">
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                <label className="block text-xs font-bold text-gray-700 mb-1.5">
                   Or Search From Connected Google Drive
                 </label>
                 <div className="flex gap-2">
@@ -601,7 +600,7 @@ export default function TemplatesPage() {
       {/* Live Fill Simulator Modal */}
       {showPreviewModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/35"
           onClick={() => setShowPreviewModal(false)}
         >
           <div
@@ -631,7 +630,7 @@ export default function TemplatesPage() {
             <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
               {/* Left Column: Student & Course Inputs */}
               <div className="lg:col-span-5 space-y-3.5 bg-gray-50/60 p-4 rounded-2xl border border-gray-200/80">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700">User & Subject Parameters</h4>
+                <h4 className="text-xs font-bold text-gray-700">User & Subject Parameters</h4>
 
                 <div>
                   <label className="block text-2xs font-semibold text-gray-600 mb-1">Student Full Name</label>
@@ -713,18 +712,18 @@ export default function TemplatesPage() {
 
                 {/* Subject Title */}
                 <div className="space-y-1 pt-4">
-                  <h2 className="text-xl font-bold text-gray-900 tracking-wide">{previewData.subjectName}</h2>
+                  <h2 className="text-xl font-bold text-gray-900">{previewData.subjectName}</h2>
                   <p className="text-base font-semibold text-gray-700">{previewData.assignmentTitle}</p>
                 </div>
 
                 {/* University Emblem Placeholder / Visual */}
-                <div className="w-24 h-24 mx-auto rounded-full bg-gradient-to-tr from-indigo-900 to-blue-800 flex items-center justify-center text-white text-3xl shadow-md border-4 border-indigo-100">
+                <div className="w-24 h-24 mx-auto rounded-full bg-violet-light flex items-center justify-center text-violet-dark text-3xl border border-violet/15">
                   <Icon name="school" size={34} strokeWidth={1.5}/>
                 </div>
 
                 {/* Student Details */}
                 <div className="space-y-1">
-                  <h3 className="text-sm font-bold underline text-gray-900 uppercase">Submitted by:</h3>
+                  <h3 className="text-sm font-bold underline text-gray-900">Submitted by:</h3>
                   <p className="text-base font-bold text-indigo-950">{previewData.studentName}</p>
                   <p className="text-sm text-gray-700">Roll No: <span className="font-semibold">{previewData.rollNo}</span></p>
                   <p className="text-sm text-gray-700">CLASS: <span className="font-semibold">{previewData.className}</span></p>
@@ -732,14 +731,14 @@ export default function TemplatesPage() {
 
                 {/* Faculty Details */}
                 <div className="space-y-1 pt-2">
-                  <h3 className="text-sm font-bold underline text-gray-900 uppercase">Submitted to:</h3>
+                  <h3 className="text-sm font-bold underline text-gray-900">Submitted to:</h3>
                   <p className="text-sm font-medium italic text-gray-800">{previewData.instructorName}</p>
                   <p className="text-xs text-gray-600">Dated: {previewData.submissionDate}</p>
                 </div>
 
                 {/* University Bottom */}
                 <div className="pt-4 border-t border-gray-200">
-                  <p className="text-xs font-bold tracking-widest text-gray-900 uppercase">{previewData.universityName}</p>
+                  <p className="text-xs font-bold tracking-widest text-gray-900">{previewData.universityName}</p>
                 </div>
               </div>
             </div>

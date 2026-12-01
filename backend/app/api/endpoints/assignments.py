@@ -274,7 +274,7 @@ def get_assignment_by_id(
     }
 
 
-@router.post("/ingest", response_model=AssignmentRecord)
+
 async def ingest_assignment(
     request: dict,
     background_tasks: BackgroundTasks,
@@ -596,7 +596,6 @@ class ScheduleTurnInRequest(BaseModel):
     template_id: Optional[int] = None
 
 
-@router.post("/{assignment_id}/schedule-turn-in", response_model=dict)
 def schedule_assignment_turn_in(
     assignment_id: str,
     payload: ScheduleTurnInRequest,
@@ -743,7 +742,6 @@ async def update_google_doc(
 # AUTO-APPROVAL CONFIG ENDPOINTS
 # ============================================================
 
-@router.get("/auto-approval/config", response_model=AutoApprovalConfig)
 async def get_auto_approval_config(
     user_id: UUID = Query(...),
     service: AssignmentService = Depends(get_assignment_service),
@@ -757,7 +755,6 @@ async def get_auto_approval_config(
     return config or AutoApprovalConfig()
 
 
-@router.put("/auto-approval/config", response_model=AutoApprovalConfig)
 async def update_auto_approval_config(
     user_id: UUID,
     config: AutoApprovalConfigRequest,

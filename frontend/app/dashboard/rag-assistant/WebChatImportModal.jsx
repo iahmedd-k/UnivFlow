@@ -123,7 +123,7 @@ export default function WebChatImportModal({ isOpen, onClose, onExportSuccess, o
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/50 backdrop-blur-xs transition-opacity animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/25 transition-opacity animate-in fade-in duration-200">
       <div
         className="bg-white rounded-2xl shadow-2xl border border-stone-200 w-full max-w-lg overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
@@ -286,7 +286,7 @@ export default function WebChatImportModal({ isOpen, onClose, onExportSuccess, o
                       {result.title || 'Exported Chat'}
                     </span>
                   </div>
-                  <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-stone-200/70 text-stone-700 uppercase">
+                  <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-stone-200/70 text-stone-700">
                     {result.source_platform}
                   </span>
                 </div>

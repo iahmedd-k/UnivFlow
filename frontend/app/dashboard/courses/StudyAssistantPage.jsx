@@ -265,7 +265,7 @@ export default function StudyAssistantPage() {
                   <MarkdownRenderer content={message.text} />
                   {message.sources?.length > 0 && (
                     <div className="mt-4">
-                      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">Sources searched</p>
+                      <p className="mb-2 text-[11px] font-semibold text-muted">Sources searched</p>
                       <div className="flex flex-wrap gap-2">{message.sources.map((source) => { const href = safeExternalUrl(source.url); return href ? <a key={source.id} href={href} target="_blank" rel="noreferrer" className="max-w-full truncate rounded-full bg-paper px-3 py-1.5 text-[13px] font-medium text-violet hover:underline">{source.title}</a> : <span key={source.id} className="max-w-full truncate rounded-full bg-paper px-3 py-1.5 text-[13px] font-medium text-muted">{source.title}</span>; })}</div>
                     </div>
                   )}

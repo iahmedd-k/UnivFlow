@@ -16,7 +16,7 @@ function normalizeApiUrl(rawUrl) {
 async function getStoredState() {
   return new Promise((resolve) => {
     chrome.storage.local.get(
-      ["uniflowApiUrl", "uniflowAuthToken", "claudeConnected", "portalConnected", "gcrConnected", "uniflowGcrCookieFingerprint"],
+      ["uniflowApiUrl", "uniflowAuthToken", "portalConnected", "gcrConnected", "uniflowGcrCookieFingerprint"],
       (data) => resolve(data || {})
     );
   });
@@ -135,13 +135,7 @@ async function getGoogleClassroomCookies() {
   }));
 }
 
-// 2. Fetch Claude sessionKey
-async function getClaudeSessionKey() {
-  const cookie = await chrome.cookies.get({ url: "https://claude.ai", name: "sessionKey" });
-  return cookie && cookie.value ? cookie.value : null;
-}
-
-// 3. Fetch Portal cookies
+// 2. Fetch Portal cookies
 async function getPortalCookies() {
   const cookies = await chrome.cookies.getAll({ domain: "portals.au.edu.pk" });
   if (!cookies || cookies.length === 0) return null;
@@ -151,7 +145,6 @@ async function getPortalCookies() {
 // 4. Auto-visit a URL and wait for target cookies
 async function autoVisitAndExtract(service, maxWaitMs = 15000) {
   let targetUrl = "https://classroom.google.com";
-  if (service === "claude") targetUrl = "https://claude.ai";
   if (service === "portal") targetUrl = "https://portals.au.edu.pk/students/";
 
   const tab = await chrome.tabs.create({ url: targetUrl, active: true });
@@ -164,11 +157,6 @@ async function autoVisitAndExtract(service, maxWaitMs = 15000) {
       const cookies = await getGoogleClassroomCookies();
       if (cookies.length >= 2 && hasGoogleAuthCookie(cookies)) {
         return { success: true, cookies, tabId: tab.id };
-      }
-    } else if (service === "claude") {
-      const key = await getClaudeSessionKey();
-      if (key) {
-        return { success: true, sessionKey: key, tabId: tab.id };
       }
     } else if (service === "portal") {
       const pCookies = await getPortalCookies();
@@ -315,9 +303,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         });
         sendResponse({ success: true });
       } else if (action === "GET_STATUS") {
-        const [gcr, claude, portal] = await Promise.all([
+        const [gcr, portal] = await Promise.all([
           getGoogleClassroomCookies(),
-          getClaudeSessionKey(),
           getPortalCookies(),
         ]);
         sendResponse({
@@ -325,10 +312,8 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
           version: chrome.runtime.getManifest()?.version || "1.3.8",
           status: {
             gcrCount: gcr.length,
-            claudeConnected: Boolean(claude || state.claudeConnected),
             portalConnected: Boolean(portal || state.portalConnected),
             hasGcr: gcr.length > 0 && hasGoogleAuthCookie(gcr),
-            hasClaude: Boolean(claude),
             hasPortal: Boolean(portal),
           },
         });
@@ -374,8 +359,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         });
         sendResponse({ success: true, message: res.message || "Classroom session captured & synced!" });
       } else if (action === "SYNC_SELECTED") {
-        const results = { gcr: null, claude: null, portal: null };
-        const forceClaude = Boolean(payload?.forceClaude);
+        const results = { gcr: null, portal: null };
         const forcePortal = Boolean(payload?.forcePortal);
 
         await setStoredState({
@@ -398,30 +382,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
           }
         }
 
-        // 2. Claude (only fetch if not connected before or forced)
-        const claudeAlreadyConnected = Boolean(payload?.claudeAlreadyConnected ?? state.claudeConnected);
-        if (payload?.syncClaude && (!claudeAlreadyConnected || forceClaude)) {
-          let key = await getClaudeSessionKey();
-          if (!key && payload?.autoVisit) {
-            const vRes = await autoVisitAndExtract("claude", 15000);
-            if (vRes.success) key = vRes.sessionKey;
-          }
-          if (key) {
-            results.claude = await sendToBackend(
-              "/classroom/claude-browser/sync-session",
-              { session_key: key, user_agent: navigator.userAgent },
-              apiUrl,
-              token
-            );
-            await setStoredState({ claudeConnected: true });
-          } else {
-            results.claude = { skipped: true, reason: "No sessionKey found" };
-          }
-        } else {
-          results.claude = { skipped: true, reason: "Claude already connected (kept active)" };
-        }
-
-        // 3. Portal (only fetch if not connected before or forced)
+        // 2. Portal (only fetch if not connected before or forced)
         const portalAlreadyConnected = Boolean(payload?.portalAlreadyConnected ?? state.portalConnected);
         if (payload?.syncPortal && (!portalAlreadyConnected || forcePortal)) {
           let pCookies = await getPortalCookies();
@@ -445,76 +406,6 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         }
 
         sendResponse({ success: true, results });
-      } else if (action === "TURN_IN_CLASSROOM") {
-        const classroomUrl = payload?.classroom_url || payload?.url;
-        const assignmentId = payload?.assignment_id;
-        if (!classroomUrl) {
-          sendResponse({ success: false, error: "Missing classroom_url" });
-          return;
-        }
-
-        const cleanTarget = classroomUrl.split("?")[0].replace(/\/+$/, "");
-        const tabs = await chrome.tabs.query({ url: "*://classroom.google.com/*" });
-        let targetTab = tabs.find((t) => t.url && t.url.includes(cleanTarget));
-
-        if (!targetTab) {
-          targetTab = await chrome.tabs.create({ url: classroomUrl, active: true });
-          await new Promise((resolve) => {
-            const listener = (tabId, info) => {
-              if (tabId === targetTab.id && info.status === "complete") {
-                chrome.tabs.onUpdated.removeListener(listener);
-                resolve();
-              }
-            };
-            chrome.tabs.onUpdated.addListener(listener);
-            setTimeout(resolve, 8000);
-          });
-        } else {
-          await chrome.tabs.update(targetTab.id, { url: classroomUrl, active: true });
-          await new Promise((resolve) => {
-            const listener = (tabId, info) => {
-              if (tabId === targetTab.id && info.status === "complete") {
-                chrome.tabs.onUpdated.removeListener(listener);
-                resolve();
-              }
-            };
-            chrome.tabs.onUpdated.addListener(listener);
-            setTimeout(resolve, 4000);
-          });
-        }
-
-        await new Promise((r) => setTimeout(r, 1200));
-
-        let turnInResult = null;
-        try {
-          turnInResult = await chrome.tabs.sendMessage(targetTab.id, { action: "CLASSROOM_CLICK_TURN_IN" });
-        } catch (msgErr) {
-          try {
-            await chrome.scripting.executeScript({
-              target: { tabId: targetTab.id },
-              files: ["classroom_content.js"],
-            });
-            await new Promise((r) => setTimeout(r, 800));
-            turnInResult = await chrome.tabs.sendMessage(targetTab.id, { action: "CLASSROOM_CLICK_TURN_IN" });
-          } catch (e) {
-            turnInResult = { success: false, error: "Could not execute turn-in on Classroom page: " + e.message };
-          }
-        }
-
-        if (turnInResult?.success && assignmentId) {
-          try {
-            await sendToBackend(
-              `/classroom/assignments/${assignmentId}/confirm-turn-in`,
-              {},
-              apiUrl,
-              token
-            );
-          } catch (backendErr) {
-            console.warn("Could not confirm turn-in with backend:", backendErr);
-          }
-        }
-
-        sendResponse(turnInResult || { success: false, error: "Unknown turn-in error" });
       } else if (action === "OPEN_CLASSROOM_TAB") {
         const classroomUrl = payload?.classroom_url || payload?.url || "https://classroom.google.com";
         const tab = await chrome.tabs.create({ url: classroomUrl, active: true });
@@ -535,7 +426,6 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 // ==========================================
 const autoRenewTimers = {
   gcr: null,
-  claude: null,
   portal: null,
 };
 
@@ -552,10 +442,9 @@ chrome.cookies.onChanged.addListener((changeInfo) => {
     (domain.includes("google.com") || domain.includes("classroom.google.com")) &&
     (GOOGLE_AUTH_NAMES.has(name) || name.startsWith("__Secure-"));
 
-  const isClaudeAuth = domain.includes("claude.ai") && name === "sessionKey";
   const isPortalAuth = domain.includes("portals.au.edu.pk") && (name.includes("Session") || name.includes("ASP"));
 
-  if (!isGoogleAuth && !isClaudeAuth && !isPortalAuth) return;
+  if (!isGoogleAuth && !isPortalAuth) return;
 
   // 1. Google Classroom Auto-Renew
   if (isGoogleAuth) {
@@ -589,38 +478,7 @@ chrome.cookies.onChanged.addListener((changeInfo) => {
     }, 6000);
   }
 
-  // 2. Claude.ai Auto-Renew
-  if (isClaudeAuth) {
-    if (autoRenewTimers.claude) clearTimeout(autoRenewTimers.claude);
-    autoRenewTimers.claude = setTimeout(async () => {
-      try {
-        const state = await getStoredState();
-        if (state.claudeConnected) {
-          const apiUrl = normalizeApiUrl(state.uniflowApiUrl);
-          let token = state.uniflowAuthToken;
-          if (!token || isTokenExpired(token)) {
-            token = await detectFreshAuthToken(apiUrl);
-          }
-          if (token) {
-            const key = await getClaudeSessionKey();
-            if (key) {
-              await sendToBackend(
-                "/classroom/claude-browser/sync-session",
-                { session_key: key, user_agent: navigator.userAgent },
-                apiUrl,
-                token
-              );
-              console.log("[Uniflow Companion] Auto-renewed Claude session in background.");
-            }
-          }
-        }
-      } catch (err) {
-        console.warn("[Uniflow Companion] Auto-renew Claude warning:", err.message);
-      }
-    }, 6000);
-  }
-
-  // 3. University Portal Auto-Renew
+  // 2. University Portal Auto-Renew
   if (isPortalAuth) {
     if (autoRenewTimers.portal) clearTimeout(autoRenewTimers.portal);
     autoRenewTimers.portal = setTimeout(async () => {

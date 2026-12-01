@@ -54,7 +54,7 @@ export function ExtensionSetupBox({ onSynced, token, className = '' }) {
 
   if (installed) {
     return (
-      <div className={`rounded-2xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/5 via-surface to-emerald-500/10 p-5 shadow-sm ${className}`}>
+      <div className={`rounded-xl border border-line bg-surface p-5 shadow-sm ${className}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="grid size-10 place-items-center rounded-xl bg-emerald-500/10 text-emerald-600 ring-1 ring-emerald-500/20">
@@ -96,7 +96,7 @@ export function ExtensionSetupBox({ onSynced, token, className = '' }) {
   }
 
   return (
-    <div className={`rounded-2xl border border-violet/25 bg-gradient-to-br from-violet/5 via-surface to-violet/10 p-5 shadow-sm ${className}`}>
+    <div className={`rounded-xl border border-line bg-surface p-5 shadow-sm ${className}`}>
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-light pb-4">
         <div className="flex items-center gap-3">
@@ -169,7 +169,6 @@ export function ExtensionSetupBox({ onSynced, token, className = '' }) {
       <div className="mt-3.5 flex items-center justify-between rounded-xl bg-surface/80 border border-violet/20 px-3.5 py-2 text-[11px] text-violet-dark">
         <span className="flex items-center gap-2">
           <span className="relative flex size-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-violet opacity-75" />
             <span className="relative inline-flex size-2 rounded-full bg-violet" />
           </span>
           <span>Waiting for extension detection in Chrome...</span>
@@ -184,7 +183,7 @@ export default function CompanionExtensionModal({ isOpen, onClose, token }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/30 p-4 animate-in fade-in duration-150">
       <div className="relative w-full max-w-2xl rounded-2xl bg-surface border border-border shadow-2xl p-6 overflow-hidden">
         <div className="flex items-center justify-between pb-3 border-b border-border-light mb-4">
           <div className="flex items-center gap-2.5">

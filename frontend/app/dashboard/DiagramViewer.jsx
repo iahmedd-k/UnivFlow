@@ -224,10 +224,10 @@ export default function DiagramViewer({ result, showSource = true, compact = fal
         <div style={{ padding: '16px 20px', borderBottom: '1px solid #e2e8f0' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
             <Icon name="code" size={14} style={{ color: '#64748b' }} />
-            <strong style={{ fontSize: 11, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              {result.diagram_type} Source
+            <strong style={{ fontSize: 12, color: '#596071', fontWeight: 500 }}>
+              {result.diagram_type} source
             </strong>
-            <span style={{ fontSize: 10, padding: '2px 6px', background: '#e2e8f0', color: '#475569', borderRadius: 4, textTransform: 'uppercase' }}>
+            <span style={{ fontSize: 11, padding: '2px 6px', background: '#f5f6f9', color: '#596071', borderRadius: 4 }}>
               {result.diagram_type}
             </span>
           </div>

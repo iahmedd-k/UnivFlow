@@ -15,5 +15,6 @@ def test_scheduler_registers_daily_5am_portal_sync():
         fields = {f.name: str(f) for f in job.trigger.fields}
         assert fields["hour"] == "5"
         assert fields["minute"] == "0"
+        assert scheduler.get_job("portal_auto_sync_active_users") is None
     finally:
         shutdown_scheduler()

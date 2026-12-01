@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useAuth, useUser } from '@clerk/nextjs';
+import { useAuth } from '@clerk/nextjs';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { api } from '@/app/lib/api';
@@ -11,22 +11,10 @@ import Icon from '@/app/dashboard/Icon';
 const cardClass = 'rounded-xl border border-line bg-surface p-5 shadow-2xs';
 const EMPTY_ASSIGNMENTS = [];
 
-function MetricCard({ label, value, detail, icon, href, tone = 'violet' }) {
-  const tones = {
-    violet: 'bg-violet-light text-violet',
-    amber: 'bg-amber-bg text-amber',
-    blue: 'bg-info-bg text-info',
-    green: 'bg-success-bg text-success',
-  };
-
+function MetricCard({ label, value, detail, href }) {
   return (
     <article className={`${cardClass} transition-colors hover:border-violet/30`}>
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-sm font-medium text-muted">{label}</span>
-        <span className={`grid size-9 shrink-0 place-items-center rounded-lg ${tones[tone]}`}>
-          <Icon name={icon} size={17} />
-        </span>
-      </div>
+      <span className="text-sm font-medium text-muted">{label}</span>
       <div className="mt-4 flex items-baseline gap-2">
         <strong className="text-3xl font-semibold leading-none tracking-tight text-heading tabular-nums">{value}</strong>
         {detail && <span className="text-sm text-muted">{detail}</span>}
@@ -47,7 +35,6 @@ function formatDate(value, options) {
 
 export default function DashboardOverview() {
   const { getToken, userId } = useAuth();
-  const { user } = useUser();
   const dataOwnerId = getQueryOwnerKey(userId);
   const { data: overview, isPending, isError } = useQuery({
     queryKey: ['dashboard', 'overview', dataOwnerId],
@@ -65,16 +52,12 @@ export default function DashboardOverview() {
     const now = new Date();
     return due.getFullYear() === now.getFullYear() && due.getMonth() === now.getMonth() && due.getDate() === now.getDate();
   }).length, [assignments]);
-  const name = user?.firstName || user?.username;
-
   return (
     <main className="mx-auto w-full max-w-none space-y-4 pb-8 font-sans">
       <header className="flex flex-col justify-between gap-4 border-b border-border-light pb-5 sm:flex-row sm:items-end">
         <div>
           <p suppressHydrationWarning className="text-sm font-medium text-muted">{formatDate(new Date(), { weekday: 'long', month: 'long', day: 'numeric' })}</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-heading sm:text-3xl">
-            Welcome back{name ? `, ${name}` : ''}
-          </h1>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-heading sm:text-3xl">Overview</h1>
         </div>
         <nav aria-label="Overview shortcuts" className="flex flex-wrap gap-2">
           <Link href="/dashboard/classroom" prefetch={false} className="inline-flex h-10 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-sm font-medium text-body no-underline hover:bg-surface-secondary">
@@ -89,10 +72,10 @@ export default function DashboardOverview() {
       {isError && <div role="alert" className="rounded-lg border border-rose-border bg-rose-bg px-4 py-3 text-sm text-rose">Dashboard data could not be loaded. Check your connection and try again.</div>}
 
       <section aria-label="Academic summary" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard label="Active courses" value={overview ? (overview.courses_count ?? 0) : '—'} detail="in your workspace" icon="school" href="/dashboard/classroom" tone="blue" />
-        <MetricCard label="Pending assignments" value={overview ? (overview.assignments?.pending ?? 0) : '—'} detail={overview?.assignments?.overdue ? `${overview.assignments.overdue} overdue` : 'to review'} icon="listChecks" href="/dashboard/assignments" tone="amber" />
-        <MetricCard label="Classes today" value={todayClasses ? classes.length : '—'} detail="on your timetable" icon="calendar" href="/dashboard/timetable" />
-        <MetricCard label="Average attendance" value={attendance != null ? `${Number(attendance).toFixed(1)}%` : '—'} detail={attendance != null ? 'recorded so far' : 'no records yet'} icon="clipboardCheck" href="/dashboard/attendance" tone="green" />
+        <MetricCard label="Active courses" value={overview ? (overview.courses_count ?? 0) : '—'} detail="in your workspace" href="/dashboard/classroom" />
+        <MetricCard label="Pending assignments" value={overview ? (overview.assignments?.pending ?? 0) : '—'} detail={overview?.assignments?.overdue ? `${overview.assignments.overdue} overdue` : 'to review'} href="/dashboard/assignments" />
+        <MetricCard label="Classes today" value={todayClasses ? classes.length : '—'} detail="on your timetable" href="/dashboard/timetable" />
+        <MetricCard label="Average attendance" value={attendance != null ? `${Number(attendance).toFixed(1)}%` : '—'} detail={attendance != null ? 'recorded so far' : 'no records yet'} href="/dashboard/attendance" />
       </section>
 
       <section className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(300px,0.85fr)]">

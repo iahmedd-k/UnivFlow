@@ -310,13 +310,13 @@ class Settings(BaseSettings):
     query_analysis_max_sub_queries: int = 3
     answer_revision_max_attempts: int = 1
 
-    # Embeddings (Hugging Face Inference API)
+    # Embeddings (Google Gemini API by default; Hugging Face / local optional)
     embedding_provider: str = Field(
-        default="huggingface",
+        default="gemini",
         validation_alias=AliasChoices("embedding_provider", "EMBEDDING_PROVIDER"),
     )
     embedding_model: str = Field(
-        default="Snowflake/snowflake-arctic-embed-m",
+        default="gemini-embedding-001",
         validation_alias=AliasChoices("embedding_model", "EMBEDDING_MODEL"),
     )
     embedding_dimension: int = 768

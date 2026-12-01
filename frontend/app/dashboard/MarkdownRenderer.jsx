@@ -13,13 +13,13 @@ const components = {
         {children}
       </code>
     ) : (
-      <code {...props} className={`block min-w-0 font-mono text-sm leading-6 text-slate-100 ${className || ''}`}>
+      <code {...props} className={`block min-w-0 font-mono text-sm leading-6 text-slate-800 ${className || ''}`}>
         {String(children).replace(/\n$/, '')}
       </code>
     )
   ),
   pre: ({ children, ...props }) => (
-    <pre {...props} className="my-3 overflow-x-auto rounded-lg border border-slate-700 bg-slate-900 p-4 text-sm leading-6 text-slate-100">
+    <pre {...props} className="my-3 overflow-x-auto rounded-lg border border-line bg-surface-secondary p-4 text-sm leading-6 text-slate-800">
       {children}
     </pre>
   ),
@@ -31,7 +31,7 @@ const components = {
   ol: ({ children, ...props }) => <ol {...props} className="my-2 list-decimal space-y-1 pl-6 leading-6 text-slate-700">{children}</ol>,
   li: ({ children, ...props }) => <li {...props} className="pl-1">{children}</li>,
   blockquote: ({ children, ...props }) => (
-    <blockquote {...props} className="my-3 rounded-r-lg border-l-4 border-violet bg-violet-light/60 px-4 py-3 italic text-muted">
+    <blockquote {...props} className="my-3 rounded-r-lg border-l-4 border-violet bg-violet-light/60 px-4 py-3 text-muted">
       {children}
     </blockquote>
   ),

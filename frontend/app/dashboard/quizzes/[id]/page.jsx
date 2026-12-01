@@ -36,7 +36,7 @@ export default function QuizDetailPage() {
         <div className="flex items-center gap-4">
           <Link href="/dashboard/quizzes" className="grid size-10 shrink-0 place-items-center rounded-lg border border-line bg-white text-muted transition hover:bg-paper hover:text-ink" aria-label="Back to quizzes"><Icon name="arrowLeft" size={16}/></Link>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Study & coursework</p>
+            <p className="text-xs font-semibold text-muted">Study & coursework</p>
             <h1 className="mt-1 text-2xl font-semibold tracking-tight">{quiz.title}</h1>
             <p className="mt-1 text-sm text-muted">Quiz details</p>
           </div>
@@ -51,19 +51,19 @@ export default function QuizDetailPage() {
       <section className="rounded-xl border border-line bg-white p-5 shadow-sm sm:p-6">
         <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <div className="rounded-lg bg-paper p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Date</p>
+            <p className="text-xs font-semibold text-muted">Date</p>
             <p className="mt-1 text-sm font-semibold text-ink">{quizDate}</p>
           </div>
           <div className="rounded-lg bg-paper p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Time</p>
+            <p className="text-xs font-semibold text-muted">Time</p>
             <p className="mt-1 text-sm font-semibold text-ink">{quizTime}</p>
           </div>
           <div className="rounded-lg bg-paper p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Room</p>
+            <p className="text-xs font-semibold text-muted">Room</p>
             <p className="mt-1 text-sm font-semibold text-ink">{quiz.room || 'TBA'}</p>
           </div>
           <div className="rounded-lg bg-paper p-4 sm:col-span-2 lg:col-span-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">Status</p>
+            <p className="text-xs font-semibold text-muted">Status</p>
             <p className="mt-1 text-sm font-semibold capitalize text-ink">{quiz.status || 'scheduled'}</p>
           </div>
         </div>

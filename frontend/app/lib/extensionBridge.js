@@ -98,17 +98,14 @@ export async function autoVisitAndSyncGcr({ apiUrl, token } = {}) {
 }
 
 /**
- * Sync selected sessions (honors rule: Claude and Portal only fetched if not connected before)
+ * Sync selected Google Classroom and portal sessions
  */
 export async function syncSelectedViaExtension({
   apiUrl,
   token,
   syncGcr = true,
-  syncClaude = false,
   syncPortal = false,
-  claudeAlreadyConnected = true,
   portalAlreadyConnected = true,
-  forceClaude = false,
   forcePortal = false,
   autoVisit = false,
 } = {}) {
@@ -117,54 +114,11 @@ export async function syncSelectedViaExtension({
     apiUrl: targetApiUrl,
     token: token || '',
     syncGcr,
-    syncClaude,
     syncPortal,
-    claudeAlreadyConnected,
     portalAlreadyConnected,
-    forceClaude,
     forcePortal,
     autoVisit,
   }, autoVisit ? 40000 : 15000);
-}
-
-/**
- * Automatically fetch cookies & reconnect all services via companion extension on login
- */
-export async function autoSyncAllServicesViaExtension({
-  apiUrl,
-  token,
-  syncGcr = true,
-  syncClaude = true,
-  syncPortal = true,
-  forceClaude = true,
-  forcePortal = true,
-  autoVisit = false,
-} = {}) {
-  return syncSelectedViaExtension({
-    apiUrl,
-    token,
-    syncGcr,
-    syncClaude,
-    syncPortal,
-    claudeAlreadyConnected: false,
-    portalAlreadyConnected: false,
-    forceClaude,
-    forcePortal,
-    autoVisit,
-  });
-}
-
-/**
- * Execute native Turn In on Google Classroom using student's authentic Chrome session
- */
-export async function turnInViaExtension({ classroomUrl, assignmentId, apiUrl, token } = {}) {
-  const targetApiUrl = apiUrl || API_BASE_URL;
-  return sendExtensionMessage('TURN_IN_CLASSROOM', {
-    classroom_url: classroomUrl,
-    assignment_id: assignmentId,
-    apiUrl: targetApiUrl,
-    token: token || '',
-  }, 25000);
 }
 
 /**

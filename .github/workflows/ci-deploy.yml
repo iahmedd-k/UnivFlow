@@ -1,4 +1,4 @@
-name: CI and Azure backend deployment
+name: CI and AWS backend deployment
 
 on:
   pull_request:
@@ -33,9 +33,9 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: backend/requirements.txt
+          cache-dependency-path: backend/requirements*.txt
       - name: Install backend dependencies
-        run: python -m pip install -r backend/requirements.txt
+        run: python -m pip install -r backend/requirements-dev.txt
       - name: Validate production database migrations
         working-directory: backend
         env:
@@ -70,13 +70,6 @@ jobs:
           context: ./backend
           file: ./backend/Dockerfile.api
           push: false
-      - name: Build Claude browser image
-        uses: docker/build-push-action@v6
-        with:
-          context: ./backend
-          file: ./backend/Dockerfile.browser-host
-          push: false
-
   publish-and-deploy:
     if: >-
       github.ref == 'refs/heads/main' &&
@@ -84,94 +77,85 @@ jobs:
     needs: [backend-tests, container-build-checks]
     runs-on: ubuntu-latest
     concurrency:
-      group: azure-production-deploy
+      group: aws-production-deploy
       cancel-in-progress: false
     permissions:
       contents: read
-      packages: write
     steps:
       - uses: actions/checkout@v4
-      - name: Validate Azure deployment secrets
+      - name: Validate SSH deployment configuration
         env:
-          AZURE_VM_HOST: ${{ secrets.AZURE_VM_HOST }}
-          AZURE_VM_USER: ${{ secrets.AZURE_VM_USER }}
-          AZURE_VM_SSH_PRIVATE_KEY: ${{ secrets.AZURE_VM_SSH_PRIVATE_KEY }}
-          AZURE_VM_KNOWN_HOSTS: ${{ secrets.AZURE_VM_KNOWN_HOSTS }}
-          GHCR_PULL_USERNAME: ${{ secrets.GHCR_PULL_USERNAME }}
-          GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
+          EC2_HOST: ${{ vars.EC2_HOST }}
+          EC2_USER: ${{ vars.EC2_USER }}
+          EC2_SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
+          EC2_KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
         run: |
-          for name in AZURE_VM_HOST AZURE_VM_USER AZURE_VM_SSH_PRIVATE_KEY AZURE_VM_KNOWN_HOSTS GHCR_PULL_USERNAME GHCR_PULL_TOKEN; do
+          for name in EC2_HOST EC2_USER EC2_SSH_PRIVATE_KEY EC2_KNOWN_HOSTS; do
             if [[ -z "${!name}" ]]; then
-              echo "::error title=Missing deployment secret::$name is required"
+              echo "::error title=Missing deployment configuration::$name is required"
               exit 1
             fi
           done
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$AZURE_VM_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' "$EC2_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
-          if ! ssh-keygen -F "$AZURE_VM_HOST" -f ~/.ssh/known_hosts >/dev/null; then
-            echo "::error title=SSH host key mismatch::AZURE_VM_KNOWN_HOSTS must contain a verified key for AZURE_VM_HOST"
+          if ! ssh-keygen -F "$EC2_HOST" -f ~/.ssh/known_hosts >/dev/null; then
+            echo "::error title=SSH host key mismatch::EC2_KNOWN_HOSTS must contain a verified key for EC2_HOST"
             exit 1
           fi
-      - name: Set image tag
-        run: echo "IMAGE_TAG=${GITHUB_SHA}" >> "$GITHUB_ENV"
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          printf '%s\n' "$EC2_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
-      - name: Publish API image
+      - name: Build API image
         uses: docker/build-push-action@v6
         with:
           context: ./backend
           file: ./backend/Dockerfile.api
-          push: true
-          tags: ghcr.io/iahmedd-k/univflow-api:${{ env.IMAGE_TAG }}
-      - name: Publish Claude browser image
-        uses: docker/build-push-action@v6
-        with:
-          context: ./backend
-          file: ./backend/Dockerfile.browser-host
-          push: true
-          tags: ghcr.io/iahmedd-k/univflow-browser-host:${{ env.IMAGE_TAG }}
-      - name: Copy deployment files to Azure VM
+          load: true
+          tags: univflow-api:${{ github.sha }}
+      - name: Copy deployment files to EC2
         env:
-          AZURE_VM_HOST: ${{ secrets.AZURE_VM_HOST }}
-          AZURE_VM_USER: ${{ secrets.AZURE_VM_USER }}
-          AZURE_VM_SSH_PRIVATE_KEY: ${{ secrets.AZURE_VM_SSH_PRIVATE_KEY }}
+          EC2_HOST: ${{ vars.EC2_HOST }}
+          EC2_USER: ${{ vars.EC2_USER }}
         run: |
-          printf '%s\n' "$AZURE_VM_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          target="${AZURE_VM_USER}@${AZURE_VM_HOST}"
-          remote_dir="/home/${AZURE_VM_USER}/univflow-deploy"
+          target="${EC2_USER}@${EC2_HOST}"
+          remote_dir="/home/${EC2_USER}/univflow-deploy"
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$target" "mkdir -p '$remote_dir'"
-          scp -o BatchMode=yes -o StrictHostKeyChecking=yes backend/deploy/docker-compose.azure.yml "$target:$remote_dir/docker-compose.azure.yml"
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes backend/deploy/docker-compose.aws.yml "$target:$remote_dir/docker-compose.aws.yml"
           scp -o BatchMode=yes -o StrictHostKeyChecking=yes backend/deploy/Caddyfile "$target:$remote_dir/Caddyfile"
-      - name: Deploy to Azure VM
+      - name: Transfer API image to EC2 over SSH
         env:
-          AZURE_VM_HOST: ${{ secrets.AZURE_VM_HOST }}
-          AZURE_VM_USER: ${{ secrets.AZURE_VM_USER }}
-          GHCR_PULL_USERNAME: ${{ secrets.GHCR_PULL_USERNAME }}
-          GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
+          EC2_HOST: ${{ vars.EC2_HOST }}
+          EC2_USER: ${{ vars.EC2_USER }}
         run: |
-          target="${AZURE_VM_USER}@${AZURE_VM_HOST}"
-          remote_dir="/home/${AZURE_VM_USER}/univflow-deploy"
-          printf '%s' "$GHCR_PULL_TOKEN" | ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$target" \
-            "docker login ghcr.io --username '$GHCR_PULL_USERNAME' --password-stdin"
+          target="${EC2_USER}@${EC2_HOST}"
+          docker save "univflow-api:${GITHUB_SHA}" |
+            gzip -1 |
+            ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$target" \
+              "bash -o pipefail -c 'gunzip | docker image load'"
+      - name: Deploy to EC2
+        env:
+          EC2_HOST: ${{ vars.EC2_HOST }}
+          EC2_USER: ${{ vars.EC2_USER }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          target="${EC2_USER}@${EC2_HOST}"
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$target" \
-            "cd '$remote_dir' &&
-            docker image prune -f || true;
-            IMAGE_TAG='${IMAGE_TAG}' docker compose --env-file .env.production -f docker-compose.azure.yml pull &&
-            IMAGE_TAG='${IMAGE_TAG}' docker compose --env-file .env.production -f docker-compose.azure.yml run --rm api alembic upgrade head &&
-            IMAGE_TAG='${IMAGE_TAG}' docker compose --env-file .env.production -f docker-compose.azure.yml up -d --wait --wait-timeout 180 --remove-orphans;
-            deploy_status=\$?;
-            docker image prune -a -f || true;
-            if [ \"\$deploy_status\" -ne 0 ]; then
-              echo 'Deployment failed; collecting container health and startup diagnostics.'
-              IMAGE_TAG='${IMAGE_TAG}' docker compose --env-file .env.production -f docker-compose.azure.yml ps
-              IMAGE_TAG='${IMAGE_TAG}' docker compose --env-file .env.production -f docker-compose.azure.yml logs --no-color --tail=100 api claude-browser-host
-              exit \"\$deploy_status\"
-            fi"
+            "IMAGE_TAG='$IMAGE_TAG' bash -s" <<'REMOTE'
+          set -Eeuo pipefail
+          cd "$HOME/univflow-deploy"
+          compose=(docker compose --env-file .env.production -f docker-compose.aws.yml)
+          on_error() {
+            status=$?
+            trap - ERR
+            echo "Deployment failed; collecting container diagnostics."
+            "${compose[@]}" ps || true
+            "${compose[@]}" logs --no-color --tail=100 api || true
+            exit "$status"
+          }
+          trap on_error ERR
+          "${compose[@]}" run --rm api alembic upgrade head
+          "${compose[@]}" up -d --wait --wait-timeout 180 --remove-orphans
+          trap - ERR
+          REMOTE

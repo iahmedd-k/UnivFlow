@@ -18,7 +18,6 @@ const navGroups = [
     label: 'Workspace',
     items: [
       { href: '/dashboard', label: 'Overview', icon: 'dashboard' },
-      { href: '/dashboard/planner', label: 'My Planner', icon: 'calendar' },
       { href: '/dashboard/assignments', label: 'Assignments Studio', icon: 'listChecks' },
       { href: '/dashboard/rag-assistant', label: 'Study Assistant', icon: 'brain' },
     ],
@@ -227,7 +226,7 @@ export default function DashboardLayout({ children }) {
     return (
       <main className="grid min-h-screen place-items-center bg-paper p-6">
         <section className="w-full max-w-md rounded-2xl border border-line bg-surface p-7 shadow-sm">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-violet">Private workspace</p>
+          <p className="mb-2 text-xs font-medium text-violet">Private workspace</p>
           <h1 className="text-2xl font-semibold text-ink">Access needs approval</h1>
           <p className="mt-3 text-sm leading-6 text-muted">
             This workspace is limited to approved university fellows. Request a one-time code, then ask the administrator to share it with you.
@@ -261,26 +260,25 @@ export default function DashboardLayout({ children }) {
 
       {/* Mobile Backdrop */}
       {!isStudyAssistant && sidebarOpen && (
-        <button aria-label="Close navigation" className="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs lg:hidden" onClick={() => setSidebarOpen(false)} />
+        <button aria-label="Close navigation" className="fixed inset-0 z-40 bg-ink/25 lg:hidden" onClick={() => setSidebarOpen(false)} />
       )}
 
       {/* Redesigned Sidebar */}
       {!isStudyAssistant && <aside className={`fixed inset-y-0 left-0 z-50 w-64 flex flex-col bg-surface border-r border-line lg:translate-x-0 transition-transform duration-200 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}>
         {/* Brand Header */}
-        <div className="relative overflow-hidden border-b border-border-light bg-gradient-to-br from-violet-light/70 via-surface to-surface px-4 py-4">
-          <div className="pointer-events-none absolute -right-8 -top-10 size-28 rounded-full bg-violet/10 blur-2xl" />
-          <div className="relative flex items-center justify-between gap-3">
+        <div className="border-b border-border-light px-4 py-4">
+          <div className="flex items-center justify-between gap-3">
             <Link href="/dashboard" prefetch={false} className="flex min-w-0 items-center gap-3 no-underline group" onClick={() => setSidebarOpen(false)}>
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gradient-to-tr from-violet to-violet-dark text-lg font-bold text-white shadow-md shadow-violet/25 transition-transform duration-150 group-hover:scale-105">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-violet text-lg font-semibold text-white">
                 u
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-[15px] font-bold tracking-[-0.02em] text-heading">uniflow</span>
-                <span className="mt-0.5 block truncate text-[10px] font-medium uppercase tracking-[0.12em] text-muted">Academic workspace</span>
+                <span className="block truncate text-base font-semibold text-heading">uniflow</span>
+                <span className="mt-0.5 block truncate text-xs text-muted">Academic workspace</span>
               </span>
             </Link>
             <div className="flex shrink-0 items-center gap-1.5">
-              <span className="rounded-full border border-violet/15 bg-white/70 px-2 py-1 text-[10px] font-bold tracking-wide text-violet-dark">v2.5</span>
+              <span className="text-xs text-muted">v2.5</span>
               <button
                 type="button"
                 className="grid size-8 place-items-center rounded-lg text-muted transition hover:bg-white hover:text-heading lg:hidden cursor-pointer"
@@ -297,7 +295,7 @@ export default function DashboardLayout({ children }) {
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Main navigation">
           {navGroups.map((group) => (
             <div key={group.label} className="space-y-1">
-              <p className="px-3 mb-1.5 text-xs font-semibold uppercase tracking-wider text-label">{group.label}</p>
+              <p className="px-3 mb-2 text-xs font-medium text-label">{group.label}</p>
               {group.items.map((item) => {
                 const active = item.href === '/dashboard' ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
                 return (
@@ -306,16 +304,15 @@ export default function DashboardLayout({ children }) {
                     href={item.href}
                     prefetch={false}
                     onClick={() => setSidebarOpen(false)}
-                    className={`flex items-center gap-3 h-10 px-3 rounded-xl text-sm transition-all duration-150 no-underline ${
+                    className={`flex items-center gap-2.5 h-9 px-3 rounded-lg border-l-2 text-sm transition-colors duration-150 no-underline ${
                       active
-                        ? 'bg-violet-light text-violet-dark font-medium shadow-2xs'
-                        : 'text-nav font-normal hover:bg-surface-secondary hover:text-heading hover:font-medium'
+                        ? 'border-violet bg-violet-light/70 text-violet-dark font-medium'
+                        : 'border-transparent text-nav font-normal hover:bg-surface-secondary hover:text-heading'
                     }`}
                     aria-current={active ? 'page' : undefined}
                   >
                     <NavIcon name={item.icon} active={active} />
                     <span className="flex-1 truncate">{item.label}</span>
-                    {active && <span className="size-1.5 rounded-full bg-violet" />}
                   </Link>
                 );
               })}
@@ -329,10 +326,10 @@ export default function DashboardLayout({ children }) {
             type="button"
             id="sidebar-logout-btn"
             onClick={handleSignOut}
-            className="w-full flex items-center justify-center gap-2 h-10 px-3 rounded-xl border border-rose-border/70 bg-rose-bg/50 text-rose font-medium text-xs transition-all duration-150 hover:bg-rose hover:text-white hover:border-rose hover:shadow-xs active:scale-[0.99] cursor-pointer group"
+            className="w-full flex items-center justify-center gap-2 h-9 px-3 rounded-lg border border-line bg-surface text-muted font-medium text-sm transition-colors duration-150 hover:border-rose-border hover:bg-rose-bg hover:text-rose cursor-pointer"
           >
-            <Icon name="logout" size={15} className="transition-transform group-hover:-translate-x-0.5" />
-            <span>Log Out</span>
+            <Icon name="logout" size={15} />
+            <span>Sign out</span>
           </button>
         </div>
 
@@ -375,7 +372,7 @@ export default function DashboardLayout({ children }) {
       {/* Main App Container */}
       <div className={`flex-1 flex flex-col min-w-0 ${isStudyAssistant ? 'h-dvh min-h-0 overflow-hidden' : 'lg:ml-64 min-h-screen'}`}>
         {/* Redesigned Navbar */}
-        {!isStudyAssistant && <header className="sticky top-0 z-30 h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8 bg-surface/85 border-b border-border/70 backdrop-blur-xl">
+        {!isStudyAssistant && <header className="sticky top-0 z-30 h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8 bg-surface border-b border-border">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -397,13 +394,13 @@ export default function DashboardLayout({ children }) {
             <button
               type="button"
               onClick={() => setExtensionModalOpen(true)}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition cursor-pointer shadow-2xs ${
+              className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
                 extensionInstalled
-                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/80 hover:bg-emerald-100'
-                  : 'bg-violet-light text-violet-dark border border-violet/30 hover:bg-violet/20'
+                  ? 'bg-surface text-body border-line hover:bg-surface-secondary'
+                  : 'bg-surface text-body border-line hover:bg-surface-secondary'
               }`}
             >
-              <span className={`size-1.5 rounded-full ${extensionInstalled ? 'bg-emerald-600' : 'bg-violet animate-ping'}`} />
+              <span className={`size-2 rounded-full ${extensionInstalled ? 'bg-success' : 'bg-muted'}`} />
               <span>{extensionInstalled ? 'Companion Active' : 'Setup Extension'}</span>
             </button>
 
@@ -415,10 +412,10 @@ export default function DashboardLayout({ children }) {
                   window.dispatchEvent(new CustomEvent('uniflow-open-services-popup'));
                 }
               }}
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold border border-line bg-surface hover:bg-surface-secondary text-body transition cursor-pointer shadow-2xs"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium border border-line bg-surface hover:bg-surface-secondary text-body transition-colors cursor-pointer"
               title="View & Sync Connected Services"
             >
-              <Icon name="zap" size={12} className="text-violet" />
+              <Icon name="zap" size={14} className="text-muted" />
               <span className="hidden sm:inline">Services</span>
             </button>
 
@@ -437,8 +434,8 @@ export default function DashboardLayout({ children }) {
               {syncMenuOpen && (
                 <>
                   <button className="fixed inset-0 z-10" type="button" aria-label="Close sync menu" onClick={() => setSyncMenuOpen(false)} />
-                  <section className="absolute right-0 top-full mt-2 w-72 rounded-2xl border border-border bg-surface p-2 shadow-xl z-20 animate-in fade-in zoom-in-95 duration-100">
-                    <p className="px-3 pt-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-muted">Connected Services</p>
+                  <section className="absolute right-0 top-full mt-2 w-72 rounded-xl border border-border bg-surface p-2 shadow-lg z-20 animate-in fade-in duration-150">
+                    <p className="px-3 pt-2 pb-1.5 text-xs font-medium text-muted">Connected services</p>
                     <button
                       type="button"
                       onClick={() => { syncClassroom(); setSyncMenuOpen(false); }}

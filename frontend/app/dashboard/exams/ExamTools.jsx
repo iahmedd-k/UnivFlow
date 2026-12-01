@@ -214,10 +214,10 @@ export default function ExamTools({ materials, onSaved, ownerKey }) {
             onDragOver={(event) => { event.preventDefault(); setIsDragging(true); }}
             onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsDragging(false); }}
             onDrop={(event) => { event.preventDefault(); setIsDragging(false); chooseSlip(event.dataTransfer.files?.[0]); }}
-            className={`group rounded-2xl border border-dashed p-4 transition-all sm:p-5 ${isDragging ? 'border-violet-400 bg-violet-light/70 shadow-[0_0_0_4px_rgba(124,58,237,0.08)]' : 'border-line bg-gradient-to-br from-white to-violet-light/30 hover:border-violet-300 hover:shadow-sm'}`}
+            className={`group rounded-xl border border-dashed p-4 transition-colors sm:p-5 ${isDragging ? 'border-violet bg-violet-light/50' : 'border-line bg-surface hover:border-violet/30'}`}
           >
             <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:text-left">
-              <div className={`grid size-11 shrink-0 place-items-center rounded-xl border border-violet-100 bg-white text-violet-dark shadow-sm transition-transform ${isDragging ? 'scale-105' : 'group-hover:-translate-y-0.5'}`}>
+              <div className="grid size-11 shrink-0 place-items-center rounded-lg border border-line bg-surface-secondary text-muted">
                 {busy ? <Loader2 className="size-5 animate-spin" /> : <UploadCloud className="size-5" />}
               </div>
               <div className="min-w-0 flex-1">
@@ -237,7 +237,7 @@ export default function ExamTools({ materials, onSaved, ownerKey }) {
             </div>
           )}
           <div className="flex flex-wrap items-center gap-3">
-            <button className="inline-flex min-h-10 items-center gap-2 rounded-lg border-2 border-stone-900 bg-stone-900 px-4 text-sm font-semibold text-white shadow-sm transition hover:border-black hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-stone-300 disabled:bg-stone-100 disabled:text-stone-500 disabled:shadow-none" disabled={!file || busy}>
+            <button className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-violet px-4 text-sm font-medium text-white transition-colors hover:bg-violet-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-stone-100 disabled:text-stone-500" disabled={!file || busy}>
               {busy && <Loader2 className="size-3.5 animate-spin" />}
               {busy ? 'Reading slip…' : 'Extract details'}
             </button>

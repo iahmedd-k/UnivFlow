@@ -1,4 +1,5 @@
-.env
+.env*
+.git
 .venv
 venv
 __pycache__
@@ -9,5 +10,7 @@ htmlcov
 tmp
 .codex-runtime
 .playwright-browsers
+*.pem
+Azure_Secrets
 uniflow.db
 *.db

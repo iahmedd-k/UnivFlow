@@ -245,7 +245,7 @@ export default function TutorPanel({ assignment }) {
   /* ---------- Center: chat ---------- */
   return (
     <div className="relative flex h-[calc(100dvh-9rem)] min-h-[560px] w-full min-w-0 overflow-hidden rounded-xl border border-line bg-white shadow-sm">
-      {drawer && <div className="absolute inset-0 z-20 bg-black/30 xl:hidden" onClick={() => setDrawer(null)} aria-hidden="true" />}
+      {drawer && <div className="absolute inset-0 z-20 bg-ink/20 xl:hidden" onClick={() => setDrawer(null)} aria-hidden="true" />}
 
       {historyPanel}
 

@@ -1,14 +1,5 @@
-let foundSessionKey = null;
 let foundPortalCookie = null;
 let foundGcrCookies = null;
-
-const sessionStatus = document.getElementById("sessionStatus");
-const cookieBox = document.getElementById("cookieBox");
-const syncBtn = document.getElementById("syncBtn");
-const copyBtn = document.getElementById("copyBtn");
-const visitClaudeBtn = document.getElementById("visitClaudeBtn");
-const checkClaude = document.getElementById("checkClaude");
-const claudeConnectedNote = document.getElementById("claudeConnectedNote");
 
 const gcrSessionStatus = document.getElementById("gcrSessionStatus");
 const gcrCookieBox = document.getElementById("gcrCookieBox");
@@ -135,7 +126,7 @@ if (refreshAuthBtn) {
 
 // 1. Load saved preferences and connection history
 chrome.storage.local.get(
-  ["uniflowApiUrl", "uniflowAuthToken", "claudeConnected", "portalConnected", "gcrConnected"],
+  ["uniflowApiUrl", "uniflowAuthToken", "portalConnected", "gcrConnected"],
   (data) => {
     if (data.uniflowApiUrl) {
       apiUrlInput.value = normalizeApiUrl(data.uniflowApiUrl);
@@ -162,10 +153,6 @@ chrome.storage.local.get(
       autoDetectAuthToken(false);
     }
 
-    if (data.claudeConnected) {
-      checkClaude.checked = false;
-      claudeConnectedNote.style.display = "block";
-    }
     if (data.portalConnected) {
       checkPortal.checked = false;
       portalConnectedNote.style.display = "block";
@@ -173,23 +160,7 @@ chrome.storage.local.get(
   }
 );
 
-// 2. Check Claude.ai sessionKey
-chrome.cookies.get({ url: "https://claude.ai", name: "sessionKey" }, (cookie) => {
-  if (cookie && cookie.value) {
-    foundSessionKey = cookie.value;
-    sessionStatus.textContent = "Active Session";
-    sessionStatus.className = "badge badge-ok";
-    cookieBox.textContent = foundSessionKey.slice(0, 18) + "…" + foundSessionKey.slice(-10);
-    syncBtn.disabled = false;
-  } else {
-    sessionStatus.textContent = "Not Signed In";
-    sessionStatus.className = "badge badge-warn";
-    cookieBox.innerHTML = 'Log into <a href="https://claude.ai" target="_blank">claude.ai</a> or click Auto-Visit.';
-    syncBtn.disabled = true;
-  }
-});
-
-// 3. Check Google Classroom auth cookies
+// 2. Check Google Classroom auth cookies
 const GOOGLE_AUTH_NAMES = new Set([
   "OSID", "SID", "HSID", "SSID", "APISID", "SAPISID", "SIDCC",
   "__Secure-1PSID", "__Secure-3PSID", "__Secure-1PAPISID", "__Secure-3PAPISID",
@@ -247,7 +218,7 @@ Promise.all([
   }
 });
 
-// 4. Check University Portal cookies
+// 3. Check University Portal cookies
 chrome.cookies.getAll({ domain: "portals.au.edu.pk" }, (cookies) => {
   if (cookies && cookies.length > 0) {
     foundPortalCookie = cookies.map((c) => `${c.name}=${c.value}`).join("; ");
@@ -275,7 +246,7 @@ function getTargetConfig() {
   return { apiUrl: normalized, token };
 }
 
-// 5. Individual Sync & Auto-Visit actions
+// 4. Individual Sync & Auto-Visit actions
 syncGcrBtn.addEventListener("click", () => {
   const { apiUrl, token } = getTargetConfig();
   syncGcrBtn.disabled = true;
@@ -304,48 +275,12 @@ visitGcrBtn.addEventListener("click", () => {
   });
 });
 
-syncBtn.addEventListener("click", () => {
-  const { apiUrl, token } = getTargetConfig();
-  syncBtn.disabled = true;
-  syncBtn.textContent = "Syncing…";
-  chrome.runtime.sendMessage(
-    { action: "SYNC_SELECTED", payload: { syncGcr: false, syncClaude: true, forceClaude: true, syncPortal: false, apiUrl, token } },
-    (res) => {
-      syncBtn.disabled = false;
-      syncBtn.textContent = "⚡ Sync Claude";
-      if (res?.success && res.results?.claude && !res.results.claude.skipped) {
-        showNotice("✅ Claude sessionKey synced to Uniflow!");
-        chrome.storage.local.set({ claudeConnected: true });
-      } else {
-        showNotice(res?.error || res?.results?.claude?.reason || "Claude sync failed", "err");
-      }
-    }
-  );
-});
-
-visitClaudeBtn.addEventListener("click", () => {
-  const { apiUrl, token } = getTargetConfig();
-  showNotice("Opening Claude.ai to capture sessionKey…", "info");
-  chrome.runtime.sendMessage(
-    { action: "SYNC_SELECTED", payload: { syncGcr: false, syncClaude: true, forceClaude: true, autoVisit: true, syncPortal: false, apiUrl, token } },
-    (res) => {
-      if (res?.success && res.results?.claude && !res.results.claude.skipped) {
-        showNotice("✅ Claude sessionKey captured & synced!");
-        chrome.storage.local.set({ claudeConnected: true });
-        setTimeout(() => location.reload(), 1500);
-      } else {
-        showNotice(res?.error || "Failed to capture Claude session", "err");
-      }
-    }
-  );
-});
-
 syncPortalBtn.addEventListener("click", () => {
   const { apiUrl, token } = getTargetConfig();
   syncPortalBtn.disabled = true;
   syncPortalBtn.textContent = "Syncing…";
   chrome.runtime.sendMessage(
-    { action: "SYNC_SELECTED", payload: { syncGcr: false, syncClaude: false, syncPortal: true, forcePortal: true, apiUrl, token } },
+    { action: "SYNC_SELECTED", payload: { syncGcr: false, syncPortal: true, forcePortal: true, apiUrl, token } },
     (res) => {
       syncPortalBtn.disabled = false;
       syncPortalBtn.textContent = "⚡ Sync Portal";
@@ -363,7 +298,7 @@ visitPortalBtn.addEventListener("click", () => {
   const { apiUrl, token } = getTargetConfig();
   showNotice("Opening University Portal to capture cookies…", "info");
   chrome.runtime.sendMessage(
-    { action: "SYNC_SELECTED", payload: { syncGcr: false, syncClaude: false, syncPortal: true, forcePortal: true, autoVisit: true, apiUrl, token } },
+    { action: "SYNC_SELECTED", payload: { syncGcr: false, syncPortal: true, forcePortal: true, autoVisit: true, apiUrl, token } },
     (res) => {
       if (res?.success && res.results?.portal && !res.results.portal.skipped) {
         showNotice("✅ Portal cookies captured & synced!");
@@ -380,10 +315,9 @@ visitPortalBtn.addEventListener("click", () => {
 syncSelectedBtn.addEventListener("click", () => {
   const { apiUrl, token } = getTargetConfig();
   const syncGcr = checkGcr.checked;
-  const syncClaude = checkClaude.checked;
   const syncPortal = checkPortal.checked;
 
-  if (!syncGcr && !syncClaude && !syncPortal) {
+  if (!syncGcr && !syncPortal) {
     showNotice("Please check at least one session to sync.", "err");
     return;
   }
@@ -396,7 +330,6 @@ syncSelectedBtn.addEventListener("click", () => {
       action: "SYNC_SELECTED",
       payload: {
         syncGcr,
-        syncClaude,
         syncPortal,
         autoVisit: false,
         apiUrl,
@@ -409,7 +342,6 @@ syncSelectedBtn.addEventListener("click", () => {
       if (res?.success) {
         const msgs = [];
         if (res.results?.gcr && !res.results.gcr.skipped) msgs.push("Classroom ✓");
-        if (res.results?.claude && !res.results.claude.skipped) msgs.push("Claude ✓");
         if (res.results?.portal && !res.results.portal.skipped) msgs.push("Portal ✓");
         showNotice(`✅ Synced: ${msgs.length > 0 ? msgs.join(", ") : "Sessions checked"}`);
       } else {
@@ -423,7 +355,6 @@ syncSelectedBtn.addEventListener("click", () => {
 autoVisitAllBtn.addEventListener("click", () => {
   const { apiUrl, token } = getTargetConfig();
   const syncGcr = checkGcr.checked;
-  const syncClaude = checkClaude.checked;
   const syncPortal = checkPortal.checked;
 
   autoVisitAllBtn.disabled = true;
@@ -435,7 +366,6 @@ autoVisitAllBtn.addEventListener("click", () => {
       action: "SYNC_SELECTED",
       payload: {
         syncGcr,
-        syncClaude,
         syncPortal,
         autoVisit: true,
         apiUrl,
@@ -460,12 +390,6 @@ copyGcrBtn.addEventListener("click", () => {
   if (!foundGcrCookies) return showNotice("No Classroom cookies found.", "err");
   navigator.clipboard.writeText(JSON.stringify(foundGcrCookies));
   showNotice(`📋 Copied ${foundGcrCookies.length} Classroom cookies.`);
-});
-
-copyBtn.addEventListener("click", () => {
-  if (!foundSessionKey) return showNotice("No Claude sessionKey found.", "err");
-  navigator.clipboard.writeText(foundSessionKey);
-  showNotice("📋 Copied Claude sessionKey.");
 });
 
 copyPortalBtn.addEventListener("click", () => {

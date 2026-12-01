@@ -201,8 +201,8 @@ export default function ClassroomPage() {
         {[
           ['Courses synced', loading ? '—' : courses.length],
           ['Assignments synced', loading ? '—' : sync?.assignments_in_db ?? 0],
-        ].map(([label, value]) => <article className="rounded-xl border border-border bg-surface p-4 shadow-xs" key={label}><span className="block text-xs font-medium uppercase tracking-wider text-muted">{label}</span><strong className="mt-2 block text-2xl sm:text-3xl font-semibold text-heading tabular-nums">{value}</strong></article>)}
-        <article className="rounded-xl border border-border bg-surface p-4 shadow-xs"><span className="block text-xs font-medium uppercase tracking-wider text-muted">Last successful sync</span><strong className="mt-2 block text-base font-semibold capitalize text-heading">{sync?.last_sync ? new Date(sync.last_sync).toLocaleDateString() : 'Not synced'}</strong><small className="mt-1 block text-xs font-normal text-subtle tabular-nums">{sync?.last_sync ? new Date(sync.last_sync).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Connect and sync to get started'}</small></article>
+        ].map(([label, value]) => <article className="rounded-xl border border-border bg-surface p-4 shadow-xs" key={label}><span className="block text-xs font-medium text-muted">{label}</span><strong className="mt-2 block text-2xl sm:text-3xl font-semibold text-heading tabular-nums">{value}</strong></article>)}
+        <article className="rounded-xl border border-border bg-surface p-4 shadow-xs"><span className="block text-xs font-medium text-muted">Last successful sync</span><strong className="mt-2 block text-base font-semibold capitalize text-heading">{sync?.last_sync ? new Date(sync.last_sync).toLocaleDateString() : 'Not synced'}</strong><small className="mt-1 block text-xs font-normal text-subtle tabular-nums">{sync?.last_sync ? new Date(sync.last_sync).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Connect and sync to get started'}</small></article>
       </section>
 
       <section className="min-w-0 rounded-xl border border-border bg-surface shadow-xs">

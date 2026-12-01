@@ -1,6 +1,6 @@
 # Uniflow API
 
-FastAPI service for the Uniflow academic support platform. This folder also owns its container images and Azure deployment configuration.
+FastAPI service for the Uniflow academic support platform. This folder also owns its container images and AWS deployment configuration.
 
 ## Local development
 
@@ -19,6 +19,8 @@ uvicorn app.main:app --reload
 ```
 
 The API listens on port 8000. Open `/docs` for the OpenAPI interface and `/health` for the health endpoint. Configure local backend settings in the ignored `.env` file; configure the frontend independently in `../frontend/.env.local`.
+
+All application sessions share one SQLAlchemy engine. PostgreSQL and file-backed SQLite reuse connections through a bounded pool configured with `DATABASE_POOL_SIZE`, `DATABASE_MAX_OVERFLOW`, and `DATABASE_POOL_TIMEOUT_SECONDS`; closing a session returns its connection to that pool. In-memory SQLite retains its default pool behavior.
 
 ## Upstash Redis
 
@@ -54,6 +56,6 @@ Create schema changes as Alembic migrations under `alembic/versions/`. Do not ed
 
 Run backend tests from this directory with `python -m pytest`.
 
-## Azure deployment
+## AWS deployment
 
-Azure Docker Compose, Caddy, and production environment examples live in [`deploy/`](deploy/). GitHub Actions builds and deploys backend images only; Vercel handles the frontend separately. See the repository [deployment guide](../docs/deployment.md).
+EC2 Docker Compose, Caddy, and production environment examples live in [`deploy/`](deploy/). GitHub Actions builds and deploys backend images only; Vercel handles the frontend separately. See the repository [deployment guide](../docs/deployment.md).

@@ -13,7 +13,10 @@ from fastapi import APIRouter, Body, Depends, File, HTTPException, Query, Upload
 from PIL import Image, ImageEnhance, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
-import pytesseract
+try:
+    import pytesseract
+except ImportError:  # pragma: no cover - optional OCR dependency
+    pytesseract = None  # type: ignore[assignment]
 
 from app.core.config import settings
 from app.core.logging import logger
@@ -29,14 +32,15 @@ from app.auth.ownership import require_user_id, user_owner_ids
 from datetime import timezone
 
 # Configure Tesseract path across common Windows locations
-for t_path in [
-    r"C:\Program Files\Tesseract-OCR\tesseract.exe",
-    r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
-    os.path.expanduser(r"~\AppData\Local\Programs\Tesseract-OCR\tesseract.exe"),
-]:
-    if os.path.exists(t_path):
-        pytesseract.pytesseract.tesseract_cmd = t_path
-        break
+if pytesseract is not None:
+    for t_path in [
+        r"C:\Program Files\Tesseract-OCR\tesseract.exe",
+        r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
+        os.path.expanduser(r"~\AppData\Local\Programs\Tesseract-OCR\tesseract.exe"),
+    ]:
+        if os.path.exists(t_path):
+            pytesseract.pytesseract.tesseract_cmd = t_path
+            break
 
 router = APIRouter(prefix="/timetable", tags=["Timetable"])
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -54,6 +58,8 @@ def _poppler_path() -> str | None:
 
 def _ocr_timetable_image(image: Image.Image) -> str:
     """Use the same enlarged grayscale Tesseract pass as roll-number slips."""
+    if pytesseract is None:
+        raise RuntimeError("OCR (pytesseract) is not installed")
     prepared = ImageOps.exif_transpose(image).convert("L")
     if prepared.width * prepared.height < 4_000_000:
         prepared = prepared.resize((prepared.width * 2, prepared.height * 2))

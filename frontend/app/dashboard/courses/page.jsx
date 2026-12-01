@@ -470,7 +470,7 @@ function LegacyCoursesPage() {
               {/* Header with Selection Controls */}
               <div className="flex items-center justify-between pb-2 shrink-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-semibold text-xs uppercase tracking-wide text-ink">GCR Materials</span>
+                  <span className="font-semibold text-xs text-ink">GCR Materials</span>
                   <span className="text-[11px] font-semibold text-violet bg-violet-light px-2 py-0.5 rounded-full">
                     {filteredMaterials.length}
                   </span>
@@ -488,7 +488,7 @@ function LegacyCoursesPage() {
 
               {/* Course Horizontal Selection Pills */}
               <div className="mb-2 shrink-0">
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-muted mb-1">
+                <label className="block text-[10px] font-bold text-muted mb-1">
                   Courses ({courses.length})
                 </label>
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
@@ -715,7 +715,7 @@ function LegacyCoursesPage() {
             {/* Conversations History Section */}
             <section className={`flex flex-col border-t border-line p-3 shrink-0 max-h-[160px] overflow-hidden ${activeTab === 'materials' ? 'hidden lg:flex' : 'flex'}`}>
               <div className="flex items-center justify-between pb-1.5 shrink-0">
-                <span className="font-semibold text-xs uppercase tracking-wide text-muted">Recent Sessions</span>
+                <span className="font-semibold text-xs text-muted">Recent Sessions</span>
                 <button
                   type="button"
                   className="text-[11px] font-semibold text-violet hover:underline"
@@ -804,7 +804,7 @@ function LegacyCoursesPage() {
 
           {/* Focused Document Action Bar (when 1 or more documents are actively selected) */}
           {selectedItems.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-violet/20 bg-gradient-to-r from-violet-light/60 to-purple-50/40 px-4 py-2 text-xs shrink-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-secondary px-4 py-2 text-xs shrink-0">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="font-semibold text-violet-dark shrink-0 inline-flex items-center gap-1">
                   {selectedItems.length === 1 ? (

@@ -490,12 +490,6 @@ class ClassroomSyncService:
                         results["course_materials"] = results.get("course_materials", 0) + materials_count
                         results["submission_states"] += self._sync_student_submission_states(course_id)
                         results["schedules"] += self._sync_schedule(course)
-                        # Check course-scoped auto turn-in (strictly for this course if enabled)
-                        try:
-                            from app.api.endpoints.classroom import check_and_execute_course_auto_turn_in
-                            check_and_execute_course_auto_turn_in(self.db, db_course.id, self.user_id)
-                        except Exception as auto_turnin_err:
-                            logger.debug(f"Course auto turn-in check error for {course_id}: {auto_turnin_err}")
                     else:
                         # Clean up any old assignments attached to this archived course
                         if since_date:

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { useAuth, useUser } from '@clerk/nextjs';
 import { api } from '@/app/lib/api';
 import Icon from '@/app/dashboard/Icon';
-import { ExtensionSetupBox } from '@/app/dashboard/CompanionExtensionModal';
 
 export default function OnboardingModal() {
   const { userId, getToken } = useAuth();
@@ -12,7 +11,7 @@ export default function OnboardingModal() {
 
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [step, setStep] = useState(1); // 1 = Profile & GCR, 2 = Claude & Portal
+  const [step, setStep] = useState(1); // 1 = Profile & Google, 2 = Portal
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [successNotice, setSuccessNotice] = useState('');
@@ -21,19 +20,15 @@ export default function OnboardingModal() {
   const [studentName, setStudentName] = useState('');
   const [rollNo, setRollNo] = useState('');
   const [semesterStartDate, setSemesterStartDate] = useState('');
-  const [claudeSessionKey, setClaudeSessionKey] = useState('');
   const [portalCookies, setPortalCookies] = useState('');
 
   // Service connection statuses
   const [googleConnected, setGoogleConnected] = useState(false);
   const [googleEmail, setGoogleEmail] = useState('');
   const [googleBusy, setGoogleBusy] = useState(false);
-  const [claudeConnected, setClaudeConnected] = useState(false);
-  const [portalConnected, setPortalConnected] = useState(false);
   const [syncingClassroom, setSyncingClassroom] = useState(false);
 
   // Help guides accordion toggles
-  const [showClaudeHelp, setShowClaudeHelp] = useState(false);
   const [showPortalHelp, setShowPortalHelp] = useState(false);
 
   // Check onboarding status on mount
@@ -63,7 +58,6 @@ export default function OnboardingModal() {
           const profile = res.profile || {};
           const semester = res.semester || {};
           const google = res.google || {};
-          const claude = res.claude || {};
           const portal = res.portal || {};
 
           setStudentName(profile.student_name || user?.fullName || '');
@@ -71,11 +65,8 @@ export default function OnboardingModal() {
           setSemesterStartDate(semester.semester_start_date || '');
           setGoogleConnected(Boolean(google.connected));
           setGoogleEmail(google.email || '');
-          setClaudeConnected(Boolean(claude.connected));
-          setPortalConnected(Boolean(portal.connected));
-
           // If step 1 items are already completely configured, jump directly to step 2
-          if (profile.configured && semester.configured && google.connected && (!claude.connected || !portal.connected)) {
+          if (profile.configured && semester.configured && google.connected && !portal.connected) {
             setStep(2);
           } else {
             setStep(1);
@@ -160,7 +151,7 @@ export default function OnboardingModal() {
         semester_start_date: semesterStartDate || undefined,
         dismiss: false,
       }, token);
-      // Advance to step 2 for AI & Portal setup
+      // Advance to step 2 for portal setup
       setStep(2);
     } catch (err) {
       setError(err.message || 'Could not save student profile.');
@@ -179,7 +170,6 @@ export default function OnboardingModal() {
         student_name: studentName.trim() || undefined,
         roll_no: rollNo.trim() || undefined,
         semester_start_date: semesterStartDate || undefined,
-        claude_session_key: claudeSessionKey.trim() || undefined,
         portal_cookies: portalCookies.trim() || undefined,
         dismiss: true,
       }, token);
@@ -202,7 +192,7 @@ export default function OnboardingModal() {
   if (!isOpen || loading) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200" role="dialog" aria-modal="true" aria-labelledby="onboarding-modal-title">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/30 animate-in fade-in duration-200" role="dialog" aria-modal="true" aria-labelledby="onboarding-modal-title">
       <div className="w-full max-w-md bg-surface border border-border rounded-2xl shadow-dropdown overflow-hidden flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-border-light bg-surface-secondary/40">
@@ -220,7 +210,7 @@ export default function OnboardingModal() {
                 </span>
               </div>
               <p className="text-xs text-muted">
-                {step === 1 ? 'Configure your identity & Google Classroom' : 'Connect Claude AI & University Portal'}
+                {step === 1 ? 'Configure your identity & Google Classroom' : 'Connect Google Classroom & University Portal'}
               </p>
             </div>
           </div>
@@ -311,7 +301,7 @@ export default function OnboardingModal() {
                 </span>
                 {googleConnected ? (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-success-bg text-success border border-success/20">
-                    <span className="size-1.5 rounded-full bg-success animate-pulse" />
+                    <span className="size-1.5 rounded-full bg-success" />
                     Connected
                   </span>
                 ) : (
@@ -366,7 +356,7 @@ export default function OnboardingModal() {
                 disabled={saving}
                 className="h-8 px-4 text-xs font-semibold rounded-lg bg-violet hover:bg-violet-dark text-white flex items-center gap-1.5 transition-all shadow-sm disabled:opacity-60"
               >
-                {saving ? 'Saving...' : 'Next: Integrations'}
+                {saving ? 'Saving...' : '                Next: Portal setup'}
                 <Icon name="arrowUpRight" size={13} className="rotate-45" />
               </button>
             </div>
@@ -377,18 +367,8 @@ export default function OnboardingModal() {
         {step === 2 && (
           <form onSubmit={handleFinish} className="p-5 flex flex-col gap-4">
             <div className="text-xs text-muted leading-relaxed">
-              Our <strong>Companion Chrome Extension</strong> automatically syncs your active Google Classroom, Portal, and Claude cookies in 1 click with zero password prompts.
+              Connect your university portal session to enable the daily attendance check. Google Classroom connects separately through Google OAuth.
             </div>
-
-            {/* Chrome Companion Extension Setup & Sync */}
-            <ExtensionSetupBox
-              token={getToken ? undefined : null}
-              onSynced={() => {
-                setGoogleConnected(true);
-                setClaudeConnected(true);
-                setPortalConnected(true);
-              }}
-            />
 
             {/* Optional Collapsible Manual Cookie Entry */}
             <details className="rounded-xl border border-border bg-surface-secondary/20 p-3 text-xs">
@@ -396,37 +376,6 @@ export default function OnboardingModal() {
                 Advanced / Manual Cookie Fallback (Optional)
               </summary>
               <div className="mt-3 space-y-3 pt-3 border-t border-border-light">
-                {/* Claude AI Session Cookie */}
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-semibold text-text-heading flex items-center gap-1.5">
-                      <Icon name="brain" size={13} className="text-violet" />
-                      Claude AI Session Key
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setShowClaudeHelp(!showClaudeHelp)}
-                      className="text-[10px] text-violet hover:underline flex items-center gap-0.5"
-                    >
-                      <Icon name="help" size={11} />
-                      How to find?
-                    </button>
-                  </div>
-                  {showClaudeHelp && (
-                    <div className="mb-2 p-2 rounded bg-surface border border-border text-[11px] text-muted space-y-1">
-                      <p>1. Open <a href="https://claude.ai" target="_blank" rel="noreferrer" className="text-violet underline">claude.ai</a>.</p>
-                      <p>2. F12 &rarr; Application &rarr; Cookies &rarr; Copy <code className="text-ink font-semibold">sessionKey</code> value.</p>
-                    </div>
-                  )}
-                  <input
-                    type="password"
-                    placeholder="sk-ant-sid01-..."
-                    value={claudeSessionKey}
-                    onChange={(e) => setClaudeSessionKey(e.target.value)}
-                    className="w-full h-8 px-2.5 text-xs bg-surface border border-border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-violet/20 focus:border-violet text-ink placeholder:text-subtle font-mono transition-all"
-                  />
-                </div>
-
                 {/* University Portal Session Cookies */}
                 <div>
                   <div className="flex items-center justify-between mb-1">

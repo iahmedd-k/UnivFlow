@@ -198,7 +198,7 @@ export default function MailDrivePage() {
             <div className="flex min-w-0 items-center gap-3">
               <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-success-bg text-success"><Icon name="checkCircle" size={19} /></span>
               <div className="min-w-0">
-                <p className="text-xs font-medium uppercase tracking-wide text-label">Google connected</p>
+                <p className="text-xs font-medium text-label">Google connected</p>
                 <p className="truncate text-sm font-semibold text-heading">{email || 'Account connected'}</p>
               </div>
             </div>

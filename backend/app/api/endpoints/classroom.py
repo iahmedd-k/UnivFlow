@@ -152,7 +152,6 @@ class OnboardingSavePayload(BaseModel):
     student_name: Optional[str] = None
     roll_no: Optional[str] = None
     semester_start_date: Optional[str] = None
-    claude_session_key: Optional[str] = None
     portal_cookies: Optional[str] = None
     dismiss: Optional[bool] = True
 
@@ -208,13 +207,7 @@ def get_onboarding_status(
         if email_setting and email_setting.value:
             google_email = email_setting.value
 
-    # 5. Claude AI session cookie
-    claude_setting = db.query(Setting).filter(
-        Setting.key == f"classroom:{user_id}:claude_session_key"
-    ).first()
-    claude_connected = bool(claude_setting and claude_setting.value and claude_setting.value.strip())
-
-    # 6. University Portal session cookie
+    # 5. University Portal session cookie
     portal_cookie_setting = db.query(Setting).filter(
         Setting.key.in_([
             f"portal:{user_id}:portal_session_cookies",
@@ -231,8 +224,6 @@ def get_onboarding_status(
         missing_items.append("semester_date")
     if not google_connected:
         missing_items.append("google_classroom")
-    if not claude_connected:
-        missing_items.append("claude_cookie")
     if not portal_connected:
         missing_items.append("portal_cookie")
 
@@ -256,9 +247,6 @@ def get_onboarding_status(
         "google": {
             "connected": google_connected,
             "email": google_email,
-        },
-        "claude": {
-            "connected": claude_connected,
         },
         "portal": {
             "connected": portal_connected,
@@ -324,19 +312,7 @@ def save_onboarding_data(
             db.add(s_setting)
         s_setting.value = payload.semester_start_date.strip().replace('"', '')
 
-    # 3. Claude session key
-    if payload.claude_session_key and len(payload.claude_session_key.strip()) >= 15:
-        c_key = payload.claude_session_key.strip()
-        if "sessionKey=" in c_key:
-            c_key = c_key.split("sessionKey=")[-1].split(";")[0].strip()
-        c_key = c_key.strip('"\'')
-        c_setting = db.query(Setting).filter(Setting.key == f"classroom:{user_id}:claude_session_key").first()
-        if not c_setting:
-            c_setting = Setting(key=f"classroom:{user_id}:claude_session_key", description="Claude session cookie")
-            db.add(c_setting)
-        c_setting.value = encrypt_token_if_needed(c_key)
-
-    # 4. Portal cookies
+    # 3. Portal cookies
     if payload.portal_cookies and payload.portal_cookies.strip():
         portal_key = f"portal:{user_id}:portal_session_cookies"
         row = db.query(Setting).filter(Setting.key == portal_key).first()
@@ -352,7 +328,7 @@ def save_onboarding_data(
             db.add(s_row)
         s_row.value = "ACTIVE"
 
-    # 5. Dismiss flag
+    # 4. Dismiss flag
     if payload.dismiss:
         d_key = f"classroom:{user_id}:onboarding_dismissed"
         d_setting = db.query(Setting).filter(Setting.key == d_key).first()
@@ -370,7 +346,7 @@ def get_services_status(
     db: Session = Depends(get_db),
     clerk_user: Optional[dict] = Depends(get_current_user_optional)
 ):
-    """Real-time connection status of external integrations (Google Classroom, Portal, Claude)."""
+    """Real-time connection status of Google Classroom and the university portal."""
     from app.db.repositories import GoogleCredentialRepository
     from app.api.endpoints.auth import _cached_google_emails
 
@@ -394,13 +370,7 @@ def get_services_status(
     has_gcr_browser_cookies = bool(gcr_cookie_setting and gcr_cookie_setting.value)
     google_connected = bool(google_oauth_connected or has_gcr_browser_cookies)
 
-    # 2. Claude AI
-    claude_setting = db.query(Setting).filter(
-        Setting.key == f"classroom:{user_id}:claude_session_key"
-    ).first()
-    claude_connected = bool(claude_setting and claude_setting.value and claude_setting.value.strip())
-
-    # 3. University Portal
+    # 2. University Portal
     portal_cookie_setting = db.query(Setting).filter(
         Setting.key.in_([
             f"portal:{user_id}:portal_session_cookies",
@@ -412,18 +382,16 @@ def get_services_status(
     needs_reconnect = []
     if not google_connected:
         needs_reconnect.append("google_classroom")
-    if not claude_connected:
-        needs_reconnect.append("claude")
     if not portal_connected:
         needs_reconnect.append("portal")
 
-    connected_count = (1 if google_connected else 0) + (1 if claude_connected else 0) + (1 if portal_connected else 0)
+    connected_count = (1 if google_connected else 0) + (1 if portal_connected else 0)
     all_connected = len(needs_reconnect) == 0
 
     return {
         "all_connected": all_connected,
         "connected_count": connected_count,
-        "total_services": 3,
+        "total_services": 2,
         "needs_reconnect": needs_reconnect,
         "services": {
             "google_classroom": {
@@ -432,11 +400,6 @@ def get_services_status(
                 "has_cookies": has_gcr_browser_cookies,
                 "email": google_email,
                 "name": "Google Classroom",
-            },
-            "claude": {
-                "connected": claude_connected,
-                "has_session_key": claude_connected,
-                "name": "Claude AI Solver",
             },
             "portal": {
                 "connected": portal_connected,
@@ -1973,7 +1936,6 @@ def auto_turn_in_completed_solution(db: Session, assignment_id: int, user_id: st
     return execute_quick_turn_in(db, assignment_id, user_id, action=action)
 
 
-@router.post("/assignments/{assignment_id}/quick-turn-in", response_model=dict)
 def quick_turn_in_assignment(
     assignment_id: int,
     payload: QuickTurnInPayload,
@@ -1994,7 +1956,6 @@ def quick_turn_in_assignment(
     return execute_quick_turn_in(db, assignment_id, user_id, action=action)
 
 
-@router.post("/assignments/{assignment_id}/confirm-turn-in", response_model=dict)
 def confirm_assignment_turn_in(
     assignment_id: int,
     db: Session = Depends(get_db),
@@ -2021,7 +1982,6 @@ def confirm_assignment_turn_in(
     return {"success": True, "assignment_id": assignment_id, "status": "SUBMITTED", "submission_state": "TURNED_IN"}
 
 
-@router.post("/assignments/{assignment_id}/solution/email", response_model=dict)
 def email_solution_manually(
     assignment_id: int,
     db: Session = Depends(get_db),
@@ -2059,7 +2019,6 @@ def email_solution_manually(
     }
 
 
-@router.get("/courses/{course_id}/auto-turn-in", response_model=dict)
 def get_course_auto_turn_in(
     course_id: int,
     db: Session = Depends(get_db),
@@ -2116,7 +2075,6 @@ def get_course_auto_turn_in(
     }
 
 
-@router.put("/courses/{course_id}/auto-turn-in", response_model=dict)
 def update_course_auto_turn_in(
     course_id: int,
     payload: CourseAutoTurnInPayload,
@@ -2171,7 +2129,6 @@ def update_course_auto_turn_in(
     }
 
 
-@router.post("/courses/{course_id}/check-auto-turn-in", response_model=dict)
 def trigger_course_auto_turn_in_check(
     course_id: int,
     payload: CourseAutoTurnInCheckPayload,
@@ -2254,7 +2211,6 @@ class GenerateSolutionRequest(BaseModel):
     create_google_doc: Optional[bool] = True
 
 
-@router.post("/assignments/{assignment_id}/solution/generate", response_model=dict)
 def generate_assignment_solution(
     assignment_id: int,
     payload: Optional[GenerateSolutionRequest] = None,
@@ -2390,7 +2346,6 @@ def generate_assignment_solution(
     }
 
 
-@router.post("/claude-browser/open", response_model=dict)
 def open_claude_browser(clerk_user: Optional[dict] = Depends(get_current_user_optional)):
     """Start this user's private hosted Claude browser and return a short-lived viewer link."""
     return BrowserSessionClient().open(_classroom_user_id(clerk_user))
@@ -2497,7 +2452,7 @@ def sync_google_classroom_session(
     if not key_setting:
         key_setting = Setting(
             key=f"classroom:{user_id}:google_session_cookies",
-            description="User's Google Classroom session cookies for automated background turn-in.",
+            description="User's Google Classroom session cookies for browser-session integration.",
         )
         db.add(key_setting)
     key_setting.value = encrypted_cookies
@@ -2520,7 +2475,7 @@ def sync_google_classroom_session(
         "status": "connected",
         "has_synced_session": True,
         "cookie_count": len(cookie_list),
-        "message": f"Successfully connected {len(cookie_list)} Google Classroom session cookies! Assignments can now be turned in automatically in the background.",
+        "message": f"Successfully connected {len(cookie_list)} Google Classroom session cookies.",
     }
 
 
@@ -2546,7 +2501,6 @@ class ClaudeCookieSyncRequest(BaseModel):
     user_agent: Optional[str] = None
 
 
-@router.post("/claude-browser/sync-session", response_model=dict)
 def sync_claude_session(
     payload: ClaudeCookieSyncRequest,
     db: Session = Depends(get_db),
@@ -2597,7 +2551,6 @@ def sync_claude_session(
     }
 
 
-@router.delete("/claude-browser/session", response_model=dict)
 def disconnect_claude_session(
     db: Session = Depends(get_db),
     clerk_user: Optional[dict] = Depends(get_current_user_optional),
@@ -2614,7 +2567,6 @@ def disconnect_claude_session(
     return {"status": "disconnected", "has_session_key": False}
 
 
-@router.delete("/claude-browser/profile", response_model=dict)
 def delete_claude_browser_profile(
     db: Session = Depends(get_db),
     clerk_user: Optional[dict] = Depends(get_current_user_optional),
@@ -2654,7 +2606,6 @@ def delete_claude_browser_profile(
     return {"profile_deleted": True, "automatic_solving_enabled": False, "has_session_key": False}
 
 
-@router.get("/claude-browser/status", response_model=dict)
 def get_claude_browser_status(
     db: Session = Depends(get_db),
     clerk_user: Optional[dict] = Depends(get_current_user_optional),
@@ -2701,7 +2652,6 @@ def get_claude_browser_status(
     }
 
 
-@router.put("/claude-browser/automatic-solving", response_model=dict)
 def set_automatic_claude_solving(
     enabled: bool = Body(..., embed=True),
     db: Session = Depends(get_db),
@@ -2743,7 +2693,6 @@ def set_automatic_claude_solving(
     return {"automatic_solving_enabled": enabled}
 
 
-@router.post("/claude-browser/jobs/resume", response_model=dict)
 def resume_claude_jobs(
     db: Session = Depends(get_db),
     clerk_user: Optional[dict] = Depends(get_current_user_optional),
@@ -2771,7 +2720,6 @@ def resume_claude_jobs(
     return {"resumed": len(jobs)}
 
 
-@router.post("/assignments/{assignment_id}/export-doc", response_model=dict)
 def export_assignment_doc(
     assignment_id: int,
     db: Session = Depends(get_db),
@@ -2800,7 +2748,6 @@ def export_assignment_doc(
     }
 
 
-@router.get("/assignments/{assignment_id}/solution/status", response_model=dict)
 def get_solution_status(
     assignment_id: int,
     db: Session = Depends(get_db),
@@ -3007,9 +2954,6 @@ def get_solution_status(
     }
 
 
-@router.post("/assignments/{assignment_id}/solution/clear-error", response_model=dict)
-@router.post("/assignments/{assignment_id}/solution/reset", response_model=dict)
-@router.delete("/assignments/{assignment_id}/solution/error", response_model=dict)
 def clear_solution_error(
     assignment_id: int,
     db: Session = Depends(get_db),
@@ -3027,7 +2971,6 @@ def clear_solution_error(
     return {"status": "cleared", "assignment_id": assignment_id}
 
 
-@router.get("/assignments/{assignment_id}/solution/files")
 def download_solution_files(
     assignment_id: int,
     db: Session = Depends(get_db),
@@ -3054,7 +2997,6 @@ def download_solution_files(
     )
 
 
-@router.get("/assignments/{assignment_id}/solution/files/{file_index}")
 def download_solution_file(
     assignment_id: int,
     file_index: int,
@@ -3081,7 +3023,6 @@ def download_solution_file(
     )
 
 
-@router.get("/assignments/{assignment_id}/solution/report")
 def download_solution_report(
     assignment_id: int,
     db: Session = Depends(get_db),
@@ -3130,7 +3071,6 @@ def download_solution_report(
     )
 
 
-@router.get("/assignments/{assignment_id}/solution/report/docx")
 def download_solution_report_docx(
     assignment_id: int,
     db: Session = Depends(get_db),

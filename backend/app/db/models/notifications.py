@@ -8,7 +8,7 @@ class Notification(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(String(255), nullable=False, default="legacy", index=True)
     notification_type = Column(String(100), nullable=False)
-    channel = Column(String(32), nullable=False, default="email")  # email, sms, whatsapp, push
+    channel = Column(String(32), nullable=False, default="email")  # email, sms, whatsapp
     recipient = Column(String(255), nullable=False)
     subject = Column(String(500))
     payload = Column(Text)
@@ -23,7 +23,7 @@ class Notification(Base):
     scheduled_for = Column(DateTime(timezone=True), nullable=True)
     template_id = Column(String(100), nullable=True)
     template_data = Column(Text, nullable=True)  # JSON
-    provider = Column(String(50), nullable=True)  # sendgrid, twilio, fcm, etc.
+    provider = Column(String(50), nullable=True)  # sendgrid, twilio, etc.
     provider_message_id = Column(String(255), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
@@ -37,7 +37,7 @@ class NotificationPreference(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(String(255), nullable=False, index=True)
     notification_type = Column(String(100), nullable=False)  # e.g., "attendance_warning", "assignment_due", "class_reminder"
-    channel = Column(String(32), nullable=False)  # email, sms, whatsapp, push
+    channel = Column(String(32), nullable=False)  # email, sms, whatsapp
     enabled = Column(Boolean, default=True)
     quiet_hours_start = Column(String(5), nullable=True)  # HH:MM format
     quiet_hours_end = Column(String(5), nullable=True)    # HH:MM format
@@ -54,7 +54,7 @@ class NotificationTemplate(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String(100), nullable=False, index=True)
-    channel = Column(String(32), nullable=False)  # email, sms, whatsapp, push
+    channel = Column(String(32), nullable=False)  # email, sms, whatsapp
     subject_template = Column(String(500), nullable=True)  # Jinja2 template
     body_template = Column(Text, nullable=False)  # Jinja2 template
     variables = Column(Text, nullable=True)  # JSON schema of expected variables

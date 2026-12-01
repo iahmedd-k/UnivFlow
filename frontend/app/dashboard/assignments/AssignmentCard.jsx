@@ -94,7 +94,7 @@ export default function AssignmentCard({ assignment, onOpen, viewMode = 'grid' }
             <span className="line-clamp-2 text-sm font-semibold leading-snug text-heading">
               {assignment.title || 'Untitled assignment'}
             </span>
-            <span className="mt-1 block text-xs font-medium uppercase tracking-wider text-label">
+            <span className="mt-1 block text-xs font-medium text-label">
               {assignment.work_type ? assignment.work_type.replace('_', ' ') : isQuiz ? 'Quiz' : 'Assignment'}
             </span>
           </span>

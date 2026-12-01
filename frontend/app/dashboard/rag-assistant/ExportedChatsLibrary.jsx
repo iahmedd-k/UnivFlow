@@ -351,7 +351,7 @@ export default function ExportedChatsLibrary({ onOpenImportModal }) {
                     <button
                       onClick={() => handleDownload(chat)}
                       disabled={downloadingId === chat.id}
-                      className="py-2 px-3 rounded-xl bg-stone-100 hover:bg-stone-900 text-stone-700 hover:text-white text-[12.5px] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                      className="py-2 px-3 rounded-xl bg-stone-100 hover:bg-violet-600 text-stone-700 hover:text-white text-[12.5px] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
                     >
                       {downloadingId === chat.id ? (
                         <><Loader2 className="w-3.5 h-3.5 animate-spin" /><span>Downloading...</span></>

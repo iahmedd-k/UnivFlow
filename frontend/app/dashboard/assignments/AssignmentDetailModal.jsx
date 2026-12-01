@@ -4,11 +4,9 @@ import { useState } from 'react';
 import Icon from '@/app/dashboard/Icon';
 import { format, isValid, formatDistanceToNow } from 'date-fns';
 import TurnInPanel from './TurnInPanel';
-import SolutionPanel from './SolutionPanel';
 
 const TABS = [
   { id: 'overview', label: 'Overview & Rubric', icon: 'clipboard' },
-  { id: 'solver', label: 'Solver & Report', icon: 'code' },
   { id: 'turnin', label: 'Turn In', icon: 'upload' },
 ];
 
@@ -24,7 +22,7 @@ export default function AssignmentDetailModal({ assignment, initialTab = 'overvi
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-xs sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-3 sm:p-5"
       onClick={onClose}
     >
       <div
@@ -126,7 +124,6 @@ export default function AssignmentDetailModal({ assignment, initialTab = 'overvi
               onSwitchTab={setTab}
             />
           )}
-          {tab === 'solver' && <SolutionPanel assignment={assignment} />}
           {tab === 'turnin' && <TurnInPanel assignment={assignment} onTurnIn={onTurnIn} />}
         </div>
       </div>
@@ -143,7 +140,7 @@ function OverviewTab({ assignment, dueDate, isOverdue, isSubmitted, onSwitchTab 
       {/* Overview Quick Stats Card */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <div className="bg-white p-4 rounded-2xl border border-[#ebebf0] shadow-2xs">
-          <span className="text-xs font-semibold text-[#858998] uppercase tracking-wider block">Course & Type</span>
+          <span className="text-xs font-semibold text-[#858998] block">Course & Type</span>
           <p className="text-sm font-bold text-[#1e293b] mt-1 truncate">{assignment.course_name}</p>
           <span className="text-xs text-[#64748b] capitalize mt-0.5 block">
             {assignment.work_type ? assignment.work_type.replace('_', ' ') : 'Coursework Assignment'}
@@ -151,7 +148,7 @@ function OverviewTab({ assignment, dueDate, isOverdue, isSubmitted, onSwitchTab 
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-[#ebebf0] shadow-2xs">
-          <span className="text-xs font-semibold text-[#858998] uppercase tracking-wider block">Due Date</span>
+          <span className="text-xs font-semibold text-[#858998] block">Due Date</span>
           <p className="text-sm font-bold text-[#1e293b] mt-1">{dueDate}</p>
           {due && isValid(due) && (
             <span className={`text-xs font-semibold mt-0.5 block ${isOverdue ? 'text-rose-600' : 'text-[#6657d9]'}`}>
@@ -161,7 +158,7 @@ function OverviewTab({ assignment, dueDate, isOverdue, isSubmitted, onSwitchTab 
         </div>
 
         <div className="bg-white p-4 rounded-2xl border border-[#ebebf0] shadow-2xs">
-          <span className="text-xs font-semibold text-[#858998] uppercase tracking-wider block">Submission State</span>
+          <span className="text-xs font-semibold text-[#858998] block">Submission State</span>
           <p className="text-sm font-bold text-[#1e293b] mt-1 capitalize">
             {isSubmitted ? 'Turned In' : isOverdue ? 'Overdue' : 'Pending Submission'}
           </p>
@@ -176,7 +173,7 @@ function OverviewTab({ assignment, dueDate, isOverdue, isSubmitted, onSwitchTab 
         <div className="flex items-center justify-between border-b border-[#f1f1f4] pb-3">
           <div className="flex items-center gap-2">
             <Icon name="file" size={16}/>
-            <h3 className="text-xs font-bold text-[#475569] uppercase tracking-wider">Assignment Instructions & Description</h3>
+            <h3 className="text-xs font-bold text-[#475569]">Assignment Instructions & Description</h3>
           </div>
           {assignment.url && (
             <a
@@ -206,7 +203,7 @@ function OverviewTab({ assignment, dueDate, isOverdue, isSubmitted, onSwitchTab 
         <div className="flex items-center justify-between border-b border-[#f1f1f4] pb-3">
           <div className="flex items-center gap-2">
             <Icon name="paperclip" size={16}/>
-            <h3 className="text-xs font-bold text-[#475569] uppercase tracking-wider">Course Materials & Reference Files</h3>
+            <h3 className="text-xs font-bold text-[#475569]">Course Materials & Reference Files</h3>
           </div>
           <span className="text-xs font-semibold text-[#6657d9] bg-[#f5f3ff] px-2.5 py-0.5 rounded-full border border-[#ece7ff]">
             {materials.length} {materials.length === 1 ? 'Attachment' : 'Attachments'}
@@ -245,26 +242,18 @@ function OverviewTab({ assignment, dueDate, isOverdue, isSubmitted, onSwitchTab 
       </div>
 
       {/* Quick Navigation Action Hub */}
-      <div className="bg-gradient-to-r from-[#f7f5ff] to-[#eef2ff] p-5 rounded-2xl border border-[#e4dffe] flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="bg-violet-light/50 p-5 rounded-xl border border-line flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
-          <h4 className="text-xs font-bold uppercase tracking-wider text-[#5142c1]">Next Steps with Uniflow</h4>
-          <p className="text-xs text-[#6b678c] mt-0.5">
-            Use AI assistance, sandbox code verification, and direct Classroom turn-in.
+          <h4 className="text-sm font-semibold text-heading">Continue with this assignment</h4>
+          <p className="text-sm text-muted mt-1">
+            Review the assignment details or turn in your work through Google Classroom.
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap shrink-0">
           <button
             type="button"
-            onClick={() => onSwitchTab('solver')}
-            className="px-3.5 py-2 bg-[#6657d9] hover:bg-[#5748c9] text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-1.5"
-          >
-            <Icon name="code" size={15}/>
-            <span>Run AI Solver</span>
-          </button>
-          <button
-            type="button"
             onClick={() => onSwitchTab('turnin')}
-            className="px-3.5 py-2 bg-[#1e293b] hover:bg-[#0f172a] text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-1.5"
+            className="px-3.5 py-2 border border-line bg-surface hover:bg-surface-secondary text-body font-medium text-sm rounded-lg transition-colors flex items-center gap-1.5"
           >
             <Icon name="upload" size={15}/>
             <span>Turn In</span>

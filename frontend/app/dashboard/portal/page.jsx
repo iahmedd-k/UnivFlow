@@ -182,7 +182,7 @@ export default function PortalPage() {
           <div className="rounded-xl border border-violet-light bg-surface-secondary p-4 flex flex-col gap-3">
             <div className="flex items-start justify-between gap-3 flex-wrap">
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-violet">⚡ 1-Click Fast Sync (Session Cookies)</h3>
+                <h3 className="text-xs font-semibold text-violet">⚡ 1-Click Fast Sync (Session Cookies)</h3>
                 <p className="mt-1 text-xs font-normal leading-relaxed text-muted max-w-xl">
                   Bypasses heavy browser instances. Directly queries the university portal APIs in &lt;300ms using your active session.
                 </p>
@@ -201,7 +201,7 @@ export default function PortalPage() {
 
             <form onSubmit={handleSyncCookie} className="mt-2 flex flex-col gap-3">
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-medium uppercase tracking-wider text-muted">
+                <label className="text-xs font-medium text-muted">
                   1. University Portal Address
                 </label>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
@@ -225,7 +225,7 @@ export default function PortalPage() {
               </div>
 
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-medium uppercase tracking-wider text-muted">
+                <label className="text-xs font-medium text-muted">
                   2. Session Cookies (Full Cookie Header or .AspNetCore.Cookies)
                 </label>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
@@ -319,7 +319,7 @@ export default function PortalPage() {
           ['Last updated', mounted && settings?.last_synced_at ? new Date(settings.last_synced_at).toLocaleDateString() : '—'],
         ].map(([label, value]) => (
           <div key={label} className="rounded-2xl border border-border bg-surface p-5 shadow-xs">
-            <p className="text-xs font-medium uppercase tracking-wider text-muted">{label}</p>
+            <p className="text-xs font-medium text-muted">{label}</p>
             <p className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-heading tabular-nums">{value}</p>
           </div>
         ))}

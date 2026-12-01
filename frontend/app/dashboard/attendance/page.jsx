@@ -204,17 +204,17 @@ export default function AttendancePage() {
 
       <section className="grid grid-cols-1 gap-3.5 md:grid-cols-3" aria-label="Attendance summary">
         <article className="rounded-xl border border-border bg-surface p-4 shadow-xs">
-          <span className="block text-xs font-medium uppercase tracking-wider text-muted">Overall attendance</span>
+          <span className="block text-xs font-medium text-muted">Overall attendance</span>
           <strong className="mt-2 block text-2xl sm:text-3xl font-semibold text-heading tabular-nums">{loading || totals.overallPct == null ? '—' : `${totals.overallPct}%`}</strong>
           <small className="mt-1 block text-xs font-normal text-subtle">{totals.coursesWithCounts} courses with exact counts · 75% required</small>
         </article>
         <article className={`rounded-xl border bg-surface p-4 shadow-xs ${totals.deficitCount ? 'border-rose-border' : 'border-border'}`}>
-          <span className="block text-xs font-medium uppercase tracking-wider text-muted">Needs attention</span>
+          <span className="block text-xs font-medium text-muted">Needs attention</span>
           <strong className="mt-2 block text-2xl sm:text-3xl font-semibold text-heading tabular-nums">{loading ? '—' : totals.deficitCount}</strong>
           <small className="mt-1 block text-xs font-normal text-subtle">{loading ? 'Courses below 75%' : `${totals.borderlineCount} near threshold · based on portal percentages`}</small>
         </article>
         <article className="rounded-xl border border-border bg-surface p-4 shadow-xs">
-          <span className="block text-xs font-medium uppercase tracking-wider text-muted">Verified classes attended</span>
+          <span className="block text-xs font-medium text-muted">Verified classes attended</span>
           <strong className="mt-2 block text-2xl sm:text-3xl font-semibold text-heading tabular-nums">{loading ? '—' : totals.coursesWithCounts ? `${totals.totalAttended} / ${totals.totalHeld}` : '—'}</strong>
           <small className="mt-1 block text-xs font-normal text-subtle">{loading ? 'Across tracked courses' : totals.coursesWithCounts ? `${totals.totalAbsent} absences · ${totals.coursesWithCounts} courses with counts` : 'Exact class counts are unavailable'}</small>
         </article>
@@ -259,7 +259,7 @@ export default function AttendancePage() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-border bg-surface-secondary text-xs uppercase tracking-wider text-muted font-medium"><th className="px-4 py-3">Course</th><th className="px-4 py-3">Classes</th><th className="px-4 py-3">Attendance</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">What to do</th></tr>
+                <tr className="border-b border-border bg-surface-secondary text-xs text-muted font-medium"><th className="px-4 py-3">Course</th><th className="px-4 py-3">Classes</th><th className="px-4 py-3">Attendance</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">What to do</th></tr>
               </thead>
               <tbody className="divide-y divide-border-light">
                 {filteredCourses.map((c) => (
@@ -330,19 +330,19 @@ export default function AttendancePage() {
 
                 <div className="grid grid-cols-4 gap-1 py-2 border-y border-border-light text-center my-3">
                   <div>
-                    <span className="text-xs text-muted block uppercase tracking-wider font-medium">Held</span>
+                    <span className="text-xs text-muted block font-medium">Held</span>
                     <strong className="text-xs font-semibold text-heading tabular-nums">{c.hasCounts ? c.held : '—'}</strong>
                   </div>
                   <div>
-                    <span className="text-xs text-muted block uppercase tracking-wider font-medium">Present</span>
+                    <span className="text-xs text-muted block font-medium">Present</span>
                     <strong className="text-xs font-semibold text-success tabular-nums">{c.hasCounts ? c.attended : '—'}</strong>
                   </div>
                   <div>
-                    <span className="text-xs text-muted block uppercase tracking-wider font-medium">Absent</span>
+                    <span className="text-xs text-muted block font-medium">Absent</span>
                     <strong className="text-xs font-semibold text-danger tabular-nums">{c.hasCounts ? c.absent : '—'}</strong>
                   </div>
                   <div>
-                    <span className="text-xs text-muted block uppercase tracking-wider font-medium">Per week</span>
+                    <span className="text-xs text-muted block font-medium">Per week</span>
                     <strong className="text-xs font-medium text-muted tabular-nums">{c.weekly_schedule_available ? c.classesPerWeek : '—'}</strong>
                   </div>
                 </div>

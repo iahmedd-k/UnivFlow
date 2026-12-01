@@ -10,11 +10,9 @@ import { api } from '@/app/lib/api';
 import { getQueryOwnerKey } from '@/app/lib/manual-auth';
 import Icon from '@/app/dashboard/Icon';
 import TurnInPanel from '../TurnInPanel';
-import SolutionPanel from '../SolutionPanel';
 
 const TABS = [
   { id: 'overview', label: 'Overview & Rubric', icon: 'clipboard' },
-  { id: 'solver', label: 'Solver & Report', icon: 'code' },
   { id: 'turnin', label: 'Turn In', icon: 'upload' },
 ];
 
@@ -322,20 +320,13 @@ export default function AssignmentDetailPage() {
               >
                 <div>
                   <strong style={{ fontSize: 12, color: '#3d3968', display: 'block' }}>
-                    Work on this assignment with Uniflow
+                    Review or turn in this assignment
                   </strong>
                   <span style={{ fontSize: 11, color: '#7f7aab' }}>
-                    Run the code solver in sandbox, or turn in directly to Google Classroom.
+                    Review its details or submit your work through Google Classroom.
                   </span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    onClick={() => setTab('solver')}
-                    className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-md border border-[#e5e5ec] bg-white px-3 text-xs font-semibold text-[#5c6070] hover:bg-[#f8f8fb]"
-                  >
-                    <span><Icon name="code" size={14}/> AI Solver</span>
-                  </button>
                   <button
                     type="button"
                     onClick={() => setTab('turnin')}
@@ -348,7 +339,6 @@ export default function AssignmentDetailPage() {
             </div>
           )}
 
-          {tab === 'solver' && <SolutionPanel assignment={assignment} />}
           {tab === 'turnin' && (
             <TurnInPanel
               assignment={assignment}

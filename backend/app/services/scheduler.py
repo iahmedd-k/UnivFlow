@@ -28,11 +28,14 @@ def _run_portal_auto_sync():
     logger.info("[Scheduler] Executing automated university portal sync & attendance update...")
     db = SessionLocal()
     try:
-        # Find all candidate users with active session status or saved session cookies
+        # Only dispatch for users with a saved portal session.
         portal_settings = db.query(Setting).filter(
             (Setting.key.like("portal:%:portal_session_status") & (Setting.value == "ACTIVE"))
-            | (Setting.key.like("portal:%:portal_session_cookies"))
-            | (Setting.key.like("portal:%:university_portal_url"))
+            | (
+                (Setting.key.like("portal:%:portal_session_cookies") | Setting.key.like("portal:%:session_cookies"))
+                & Setting.value.isnot(None)
+                & (Setting.value != "")
+            )
         ).all()
         
         user_ids = set()
@@ -153,21 +156,6 @@ def _run_gcr_sync_job():
                 sync_lock.release()
     except Exception as e:
         logger.warning(f"[Scheduler] GCR sync skipped or error: {e}")
-    finally:
-        db.close()
-
-
-def _run_browser_automation_job():
-    """Run a bounded number of durable opt-in Claude browser jobs."""
-    db = SessionLocal()
-    try:
-        from app.services.browser_automation import process_browser_automation_jobs
-        count = process_browser_automation_jobs(db, batch_size=2)
-        if count:
-            logger.info("[Scheduler] Claimed %s browser automation job(s).", count)
-    except Exception:
-        db.rollback()
-        logger.exception("[Scheduler] Browser automation worker failed.")
     finally:
         db.close()
 
@@ -327,108 +315,6 @@ def _run_assignment_deadline_job():
         db.close()
 
 
-def _run_personal_planner_reminder_job():
-    """Deliver due-date reminders for opted-in personal planner tasks and bills."""
-    import json
-    from html import escape
-    from app.db.models import PlannerTask, PlannerBill, PlannerProfile, Notification
-    from app.db.models.enums import NotificationStatus
-    from app.services.alert_service import get_user_recipient_email
-    from app.services.email import send_email
-
-    db = SessionLocal()
-    try:
-        now = datetime.now(timezone.utc)
-        window_end = now + timedelta(minutes=5)
-        records = [("task", item) for item in db.query(PlannerTask).filter(PlannerTask.due_at.isnot(None), PlannerTask.status != "completed").all()]
-        records += [("bill", item) for item in db.query(PlannerBill).filter(PlannerBill.due_at.isnot(None), PlannerBill.status != "paid").all()]
-        for kind, item in records:
-            profile = db.query(PlannerProfile).filter(PlannerProfile.user_id == item.user_id).first()
-            if not profile:
-                continue
-            due_at = item.due_at if item.due_at.tzinfo else item.due_at.replace(tzinfo=timezone.utc)
-            try:
-                offsets = json.loads(item.reminder_offsets or "[]")
-            except (TypeError, json.JSONDecodeError):
-                offsets = []
-            for minutes in {int(value) for value in offsets if str(value).lstrip("-").isdigit()}:
-                reminder_at = due_at - timedelta(minutes=max(0, minutes))
-                if not (now <= reminder_at < window_end):
-                    continue
-                idem = f"planner:{kind}:{item.id}:before:{minutes}:{due_at.isoformat()}"
-                if db.query(Notification).filter(Notification.idempotency_key == idem).first():
-                    continue
-                recipient = get_user_recipient_email(db, item.user_id)
-                if not recipient:
-                    continue
-                title = escape(item.title)
-                due_text = due_at.astimezone(ZoneInfo(profile.timezone or settings.timezone)).strftime("%A, %B %d at %I:%M %p")
-                subject = f"[Uniflow] Reminder: {item.title}"
-                sent = send_email(recipient, subject, f"<p><strong>{title}</strong> is due {due_text}.</p><p>Open your Personal Planner to complete, reschedule, or update it.</p>", f"{item.title} is due {due_text}.", categories=["personal-planner", f"planner-{kind}"])
-                db.add(Notification(user_id=item.user_id, notification_type=f"planner_{kind}_reminder", channel="email", recipient=recipient, subject=subject, payload=json.dumps({"item_id": item.id, "minutes_before": minutes}), status=NotificationStatus.SENT if sent else NotificationStatus.FAILED, idempotency_key=idem, sent_at=now if sent else None, error=None if sent else "Email provider rejected delivery"))
-                db.commit()
-    except Exception:
-        db.rollback()
-        logger.exception("Personal planner reminder scan failed")
-    finally:
-        db.close()
-
-
-def _run_personal_planner_sheet_sync_job():
-    """Refresh each opted-in public planner sheet once per day."""
-    db = SessionLocal()
-    try:
-        import json
-        from app.services.personal_planner_sheet_sync import sync_sheet
-
-        sources = db.query(Setting).filter(Setting.key.like("planner:%:public_sheet_source")).all()
-        for setting in sources:
-            parts = setting.key.split(":")
-            if len(parts) != 3 or not parts[1]:
-                continue
-            try:
-                source = json.loads(setting.value or "{}")
-                if source.get("export_url"):
-                    result = sync_sheet(db, parts[1], source)
-                    logger.info("[Scheduler] Planner sheet sync for %s: %s", parts[1], result)
-            except Exception:
-                db.rollback()
-                logger.exception("[Scheduler] Planner sheet sync failed for %s.", parts[1])
-    finally:
-        db.close()
-
-
-def _run_course_auto_turn_in_job():
-    """Check explicitly enabled, course-scoped auto-submit preferences every five minutes."""
-    db = SessionLocal()
-    try:
-        import json
-        from app.api.endpoints.classroom import check_and_execute_course_auto_turn_in
-        from app.auth.access_gate import get_access_status
-
-        rows = db.query(Setting).filter(Setting.key.like("auto_turnin_course_%")).all()
-        for row in rows:
-            try:
-                preferences = json.loads(row.value or "{}")
-                if not preferences.get("enabled"):
-                    continue
-                setting_suffix = row.key.removeprefix("auto_turnin_course_")
-                user_id, course_id = setting_suffix.rsplit("_", 1)
-                if not user_id or not course_id.isdigit():
-                    continue
-                if settings.is_production and not get_access_status({"id": user_id}, db)["granted"]:
-                    continue
-                check_and_execute_course_auto_turn_in(db, int(course_id), user_id)
-            except Exception:
-                logger.exception("[Scheduler] Course auto turn-in check failed for setting %s", row.key)
-                db.rollback()
-    except Exception:
-        db.rollback()
-        logger.exception("[Scheduler] Course auto turn-in scan failed")
-    finally:
-        db.close()
-
-
 def _run_process_pending_notifications():
     """Process pending notifications that are due for sending."""
     db = SessionLocal()
@@ -558,17 +444,6 @@ def start_scheduler():
             coalesce=True,
         )
 
-        scheduler.add_job(
-            _run_browser_automation_job,
-            IntervalTrigger(seconds=15),
-            id="claude_browser_automation",
-            name="Per-user Claude Browser Assignment Jobs",
-            replace_existing=True,
-            misfire_grace_time=60,
-            max_instances=1,
-            coalesce=True,
-        )
-
         # 3. Per-account Daily Briefing: poll enabled user schedules every five minutes.
         scheduler.add_job(
             _run_daily_morning_digest_job,
@@ -604,39 +479,6 @@ def start_scheduler():
             coalesce=True,
         )
 
-        scheduler.add_job(
-            _run_course_auto_turn_in_job,
-            IntervalTrigger(minutes=1),
-            id="course_auto_turn_in",
-            name="Explicitly enabled course auto turn-in (Every minute)",
-            replace_existing=True,
-            misfire_grace_time=60,
-            max_instances=1,
-            coalesce=True,
-        )
-
-        scheduler.add_job(
-            _run_personal_planner_reminder_job,
-            IntervalTrigger(minutes=1),
-            id="personal_planner_reminders",
-            name="Personal planner reminders (Every minute)",
-            replace_existing=True,
-            misfire_grace_time=90,
-            max_instances=1,
-            coalesce=True,
-        )
-
-        scheduler.add_job(
-            _run_personal_planner_sheet_sync_job,
-            CronTrigger(hour=3, minute=0),
-            id="personal_planner_sheet_daily_sync",
-            name="Personal planner public-sheet sync (Daily)",
-            replace_existing=True,
-            misfire_grace_time=3600,
-            max_instances=1,
-            coalesce=True,
-        )
-
         # 7. OAuth State Cleanup: Remove expired CSRF state tokens every 5 minutes
         scheduler.add_job(
             _cleanup_expired_oauth_states,
@@ -645,18 +487,6 @@ def start_scheduler():
             name="OAuth CSRF State Cleanup (Every 5m)",
             replace_existing=True,
             misfire_grace_time=60,
-            max_instances=1,
-            coalesce=True,
-        )
-
-        # 8. Portal Auto Sync: Run every 30 minutes for users with active sessions
-        scheduler.add_job(
-            _run_portal_auto_sync,
-            IntervalTrigger(minutes=30),
-            id="portal_auto_sync_active_users",
-            name="University Portal Auto Sync for Active Users (Every 30m)",
-            replace_existing=True,
-            misfire_grace_time=300,
             max_instances=1,
             coalesce=True,
         )
@@ -697,7 +527,7 @@ def start_scheduler():
             coalesce=True,
         )
 
-        # 13. Daily Portal & Attendance Sync at 5:00 AM: Dispatches portal sync and updates attendance every morning
+        # Daily portal attendance sync at 5:00 AM.
         scheduler.add_job(
             _run_portal_auto_sync,
             CronTrigger(hour=5, minute=0, timezone=settings.timezone),

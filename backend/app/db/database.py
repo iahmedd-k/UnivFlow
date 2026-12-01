@@ -1,6 +1,7 @@
 from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker, declarative_base
-from sqlalchemy.pool import NullPool
+from sqlalchemy.pool import QueuePool
 from app.core.config import settings
 import logging
 
@@ -58,11 +59,23 @@ def create_engine_with_fallback(url: str):
     else:
         if settings.is_production:
             raise RuntimeError("SQLite database is not supported in production")
+        if url.startswith("sqlite"):
+            sqlite_url = make_url(url)
+            if sqlite_url.database not in (None, "", ":memory:"):
+                return create_engine(
+                    url,
+                    echo=settings.database_echo,
+                    poolclass=QueuePool,
+                    pool_size=settings.database_pool_size,
+                    max_overflow=settings.database_max_overflow,
+                    pool_timeout=settings.database_pool_timeout_seconds,
+                    pool_pre_ping=True,
+                    connect_args={"check_same_thread": False},
+                )
         return create_engine(
             url,
             echo=settings.database_echo,
             pool_pre_ping=True,
-            poolclass=NullPool,
         )
 
 engine = create_engine_with_fallback(database_url)

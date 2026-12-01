@@ -216,7 +216,7 @@ export default function AssignmentsPage() {
         <article className="flex min-h-24 items-start gap-3 rounded-xl border border-border bg-surface p-4">
           <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-violet-light text-violet"><Icon name="clipboard" size={18}/></span>
           <div className="flex min-w-0 flex-col gap-1">
-            <span className="text-xs font-medium uppercase tracking-wider text-muted">Total coursework</span>
+            <span className="text-xs font-medium text-muted">Total coursework</span>
             <strong className="text-2xl sm:text-3xl font-semibold leading-none tracking-tight text-heading tabular-nums">{loading ? '—' : stats.total}</strong>
             <small className="text-xs font-normal text-subtle">{stats.quizzes} quizzes included</small>
           </div>
@@ -225,7 +225,7 @@ export default function AssignmentsPage() {
         <article className="flex min-h-24 items-start gap-3 rounded-xl border border-border bg-surface p-4">
           <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-warning-bg text-warning"><Icon name="clock" size={18}/></span>
           <div className="flex min-w-0 flex-col gap-1">
-            <span className="text-xs font-medium uppercase tracking-wider text-muted">Upcoming & open</span>
+            <span className="text-xs font-medium text-muted">Upcoming & open</span>
             <strong className="text-2xl sm:text-3xl font-semibold leading-none tracking-tight text-warning tabular-nums">{loading ? '—' : stats.upcoming}</strong>
             <small className="text-xs font-normal text-subtle">Pending submissions</small>
           </div>
@@ -234,7 +234,7 @@ export default function AssignmentsPage() {
         <article className="flex min-h-24 items-start gap-3 rounded-xl border border-border bg-surface p-4">
           <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-danger-bg text-danger"><Icon name="alert" size={18}/></span>
           <div className="flex min-w-0 flex-col gap-1">
-            <span className="text-xs font-medium uppercase tracking-wider text-muted">Past deadline</span>
+            <span className="text-xs font-medium text-muted">Past deadline</span>
             <strong className="text-2xl sm:text-3xl font-semibold leading-none tracking-tight text-danger tabular-nums">{loading ? '—' : stats.overdue}</strong>
             <small className="text-xs font-normal text-subtle">{stats.overdue > 0 ? 'Requires attention' : 'All clear!'}</small>
           </div>
@@ -243,7 +243,7 @@ export default function AssignmentsPage() {
         <article className="flex min-h-24 items-start gap-3 rounded-xl border border-border bg-surface p-4">
           <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-success-bg text-success"><Icon name="checkCircle" size={18}/></span>
           <div className="flex min-w-0 flex-col gap-1">
-            <span className="text-xs font-medium uppercase tracking-wider text-muted">Submitted & done</span>
+            <span className="text-xs font-medium text-muted">Submitted & done</span>
             <strong className="text-2xl sm:text-3xl font-semibold leading-none tracking-tight text-success tabular-nums">{loading ? '—' : stats.submitted}</strong>
             <small className="text-xs font-normal text-subtle">{stats.completionRate}% completion rate</small>
           </div>

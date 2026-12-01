@@ -10,7 +10,6 @@ from app.api.endpoints.classroom import (
     OnboardingSavePayload,
 )
 from app.db.models import Setting
-from app.core.security import decrypt_token_if_encrypted
 
 
 class MockDB:
@@ -65,7 +64,7 @@ def test_onboarding_status_unconfigured():
     assert "profile" in res["missing_items"]
     assert "semester_date" in res["missing_items"]
     assert "google_classroom" in res["missing_items"]
-    assert "claude_cookie" in res["missing_items"]
+    assert "claude_cookie" not in res["missing_items"]
     assert "portal_cookie" in res["missing_items"]
 
 
@@ -94,7 +93,6 @@ def test_onboarding_save_and_configured():
         student_name="Ahmed Khan",
         roll_no="210984",
         semester_start_date="2026-09-01",
-        claude_session_key="sk-ant-sid01-testkey1234567890",
         portal_cookies="ASP.NET_SessionId=test12345",
         dismiss=True,
     )
@@ -111,10 +109,7 @@ def test_onboarding_save_and_configured():
     assert f"classroom:user_onboarding_test:semester_start_date" in db.settings
     assert db.settings[f"classroom:user_onboarding_test:semester_start_date"].value == "2026-09-01"
 
-    assert f"classroom:user_onboarding_test:claude_session_key" in db.settings
-    stored_claude_key = db.settings[f"classroom:user_onboarding_test:claude_session_key"].value
-    assert stored_claude_key != "sk-ant-sid01-testkey1234567890"
-    assert decrypt_token_if_encrypted(stored_claude_key) == "sk-ant-sid01-testkey1234567890"
+    assert f"classroom:user_onboarding_test:claude_session_key" not in db.settings
 
     assert f"portal:user_onboarding_test:portal_session_cookies" in db.settings
     assert db.settings[f"portal:user_onboarding_test:portal_session_cookies"].value == "ASP.NET_SessionId=test12345"
@@ -132,17 +127,13 @@ def test_services_status_flow():
 
     assert status["all_connected"] is False
     assert status["connected_count"] == 0
-    assert status["total_services"] == 3
-    assert set(status["needs_reconnect"]) == {"google_classroom", "claude", "portal"}
+    assert status["total_services"] == 2
+    assert set(status["needs_reconnect"]) == {"google_classroom", "portal"}
 
     # Now add credentials/cookies
     db.settings["classroom:user_services_test:google_session_cookies"] = Setting(
         key="classroom:user_services_test:google_session_cookies",
         value='[{"name": "OSID", "value": "xyz"}]'
-    )
-    db.settings["classroom:user_services_test:claude_session_key"] = Setting(
-        key="classroom:user_services_test:claude_session_key",
-        value="sk-ant-session-test"
     )
     db.settings["portal:user_services_test:portal_session_cookies"] = Setting(
         key="portal:user_services_test:portal_session_cookies",
@@ -153,8 +144,7 @@ def test_services_status_flow():
         status_after = get_services_status(db=db, clerk_user=user)
 
     assert status_after["all_connected"] is True
-    assert status_after["connected_count"] == 3
+    assert status_after["connected_count"] == 2
     assert status_after["needs_reconnect"] == []
     assert status_after["services"]["google_classroom"]["connected"] is True
-    assert status_after["services"]["claude"]["connected"] is True
     assert status_after["services"]["portal"]["connected"] is True

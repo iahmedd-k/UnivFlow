@@ -327,21 +327,6 @@ export const api = {
     return fetchFromApi('/dashboard/overview', token, { cacheTtlMs: 45_000, ...options, ...(noCache ? { noCache: true } : {}) });
   },
 
-  // Personal planner
-  getPlannerOverview: async (token = null, options = {}) => fetchFromApi('/planner/overview', token, { direct: true, noCache: true, ...options }),
-  createPlannerTask: async (data, token = null) => fetchFromApi('/planner/tasks', token, { method: 'POST', body: JSON.stringify(data), noCache: true }),
-  updatePlannerTask: async (id, data, token = null) => fetchFromApi(`/planner/tasks/${id}`, token, { method: 'PATCH', body: JSON.stringify(data), noCache: true }),
-  deletePlannerTask: async (id, token = null) => fetchFromApi(`/planner/tasks/${id}`, token, { method: 'DELETE', noCache: true }),
-  createPlannerGoal: async (data, token = null) => fetchFromApi('/planner/goals', token, { method: 'POST', body: JSON.stringify(data), noCache: true }),
-  updatePlannerGoal: async (id, data, token = null) => fetchFromApi(`/planner/goals/${id}`, token, { method: 'PATCH', body: JSON.stringify(data), noCache: true }),
-  createPlannerExpense: async (data, token = null) => fetchFromApi('/planner/expenses', token, { method: 'POST', body: JSON.stringify(data), noCache: true }),
-  deletePlannerExpense: async (id, token = null) => fetchFromApi(`/planner/expenses/${id}`, token, { method: 'DELETE', noCache: true }),
-  createPlannerBill: async (data, token = null) => fetchFromApi('/planner/bills', token, { method: 'POST', body: JSON.stringify(data), noCache: true }),
-  updatePlannerBill: async (id, data, token = null) => fetchFromApi(`/planner/bills/${id}`, token, { method: 'PATCH', body: JSON.stringify(data), noCache: true }),
-  updatePlannerProfile: async (data, token = null) => fetchFromApi('/planner/profile', token, { method: 'PATCH', body: JSON.stringify(data), noCache: true }),
-  savePlannerSheetSource: async (data, token = null) => fetchFromApi('/planner/sheet-source', token, { method: 'PUT', body: JSON.stringify(data), noCache: true }),
-  syncPlannerSheet: async (token = null) => fetchFromApi('/planner/sheet-source/sync', token, { method: 'POST', noCache: true }),
-
   getUpcoming: async (days = 7, token = null) => {
     return fetchFromApi(`/dashboard/upcoming?days=${days}`, token);
   },
@@ -672,15 +657,6 @@ export const api = {
   },
 
   unsubmitAssignment: async (assignmentId, token = null) => fetchFromApi(`/classroom/assignments/${assignmentId}/unsubmit`, token, { method: 'POST' }),
-  quickTurnInAssignment: async (assignmentId, token = null, action = 'turn_in') => fetchFromApi(`/classroom/assignments/${assignmentId}/quick-turn-in`, token, { method: 'POST', body: JSON.stringify({ confirm_submission: true, action }) }),
-  confirmAssignmentTurnIn: async (assignmentId, token = null) => fetchFromApi(`/classroom/assignments/${assignmentId}/confirm-turn-in`, token, { method: 'POST' }),
-  emailAssignmentSolution: async (assignmentId, token = null) => fetchFromApi(`/classroom/assignments/${assignmentId}/solution/email`, token, { method: 'POST' }),
-  getCourseAutoTurnIn: async (courseId, token = null) => fetchFromApi(`/classroom/courses/${courseId}/auto-turn-in`, token),
-  updateCourseAutoTurnIn: async (courseId, data, token = null) => fetchFromApi(`/classroom/courses/${courseId}/auto-turn-in`, token, {
-    method: 'PUT',
-    body: JSON.stringify(data),
-  }),
-  checkCourseAutoTurnIn: async (courseId, token = null) => fetchFromApi(`/classroom/courses/${courseId}/check-auto-turn-in`, token, { method: 'POST', body: JSON.stringify({ confirm_submission: true }) }),
 
   // AI Tutor & Review Panels
   getAssignmentBreakdown: async (assignmentId, token = null) => fetchFromApi(`/assignments/${assignmentId}/breakdown`, token),
@@ -692,10 +668,6 @@ export const api = {
   getTutorConversations: async (assignmentId, token = null) => fetchFromApi(`/assignments/${assignmentId}/conversations`, token),
   getTutorConversationMessages: async (assignmentId, conversationId, token = null) => fetchFromApi(`/assignments/${assignmentId}/conversations/${conversationId}/messages`, token),
 
-  scheduleTurnIn: async (assignmentId, payload, token = null) => fetchFromApi(`/assignments/${assignmentId}/schedule-turn-in`, token, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  }),
 
   uploadAssignmentMaterial: async (assignmentId, file, token = null) => {
     const form = new FormData();
@@ -706,63 +678,9 @@ export const api = {
     });
   },
 
-  // AI Solution Generation & Agentic Export
-  generateAssignmentSolution: async (assignmentId, data = {}, token = null) => fetchFromApi(`/classroom/assignments/${assignmentId}/solution/generate`, token, {
-    method: 'POST',
-    body: JSON.stringify(data),
-  }),
-
-  generateAssignmentImage: async (assignmentId, prompt, token = null) => fetchFromApi(`/classroom/assignments/${assignmentId}/solution/images`, token, {
-    method: 'POST',
-    body: JSON.stringify({ prompt }),
-  }),
-
-  exportAssignmentDoc: async (assignmentId, token = null) => fetchFromApi(`/classroom/assignments/${assignmentId}/export-doc`, token, {
-    method: 'POST',
-  }),
-
-  getSolutionStatus: async (assignmentId, token = null, options = {}) => fetchFromApi(`/classroom/assignments/${assignmentId}/solution/status`, token, options),
-  clearSolutionError: async (assignmentId, token = null) => fetchFromApi(`/classroom/assignments/${assignmentId}/solution/clear-error`, token, { method: 'POST' }),
-
-  openClaudeBrowser: async (token = null) => fetchFromApi('/classroom/claude-browser/open', token, {
-    method: 'POST',
-  }),
-
   getClassroomBrowserStatus: async (token = null, options = {}) => fetchFromApi('/classroom/gcr-browser/status', token, { cacheTtlMs: 10_000, ...options }),
+  disconnectClassroomSession: async (token = null) => fetchFromApi('/classroom/gcr-browser/session', token, { method: 'DELETE' }),
   getServicesStatus: async (token = null, options = {}) => fetchFromApi('/classroom/services-status', token, { direct: true, noCache: true, ...options }),
-
-  syncClassroomSession: async (cookies, userAgent = null, token = null) => fetchFromApi('/classroom/gcr-browser/sync-session', token, {
-    method: 'POST',
-    body: JSON.stringify({ cookies, user_agent: userAgent }),
-  }),
-
-  disconnectClassroomSession: async (token = null) => fetchFromApi('/classroom/gcr-browser/session', token, {
-    method: 'DELETE',
-  }),
-
-  getClaudeBrowserStatus: async (token = null, options = {}) => fetchFromApi('/classroom/claude-browser/status', token, { cacheTtlMs: 10_000, ...options }),
-
-  setAutomaticClaudeSolving: async (enabled, token = null) => fetchFromApi('/classroom/claude-browser/automatic-solving', token, {
-    method: 'PUT',
-    body: JSON.stringify({ enabled }),
-  }),
-
-  resumeClaudeJobs: async (token = null) => fetchFromApi('/classroom/claude-browser/jobs/resume', token, {
-    method: 'POST',
-  }),
-
-  deleteClaudeBrowserProfile: async (token = null) => fetchFromApi('/classroom/claude-browser/profile', token, {
-    method: 'DELETE',
-  }),
-
-  syncClaudeSession: async (sessionKey, userAgent = null, token = null) => fetchFromApi('/classroom/claude-browser/sync-session', token, {
-    method: 'POST',
-    body: JSON.stringify({ session_key: sessionKey, user_agent: userAgent }),
-  }),
-
-  disconnectClaudeSession: async (token = null) => fetchFromApi('/classroom/claude-browser/session', token, {
-    method: 'DELETE',
-  }),
 
   // Notifications & sync activity
   getNotifications: async (status = null, limit = 50, token = null, options = {}) => {

@@ -506,13 +506,13 @@ function PreCodeBlock({ children }) {
   };
 
   return (
-    <div className="my-3 rounded-xl border border-stone-800 bg-[#18181b] text-stone-100 shadow-sm overflow-hidden text-[13px] font-mono">
-      <div className="flex items-center justify-between px-3.5 py-1.5 bg-stone-900 border-b border-stone-800 text-[11px] text-stone-400 font-sans tracking-wide">
-        <span className="uppercase font-semibold text-stone-300">{lang || "code"}</span>
+    <div className="my-3 overflow-hidden rounded-xl border border-stone-200 bg-stone-50 text-stone-700 shadow-sm text-[13px] font-mono">
+      <div className="flex items-center justify-between border-b border-stone-200 bg-white px-3.5 py-1.5 text-[11px] text-stone-500 font-sans">
+        <span className="font-semibold text-stone-600">{lang || "code"}</span>
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1.5 text-stone-300 hover:text-white px-2 py-0.5 rounded hover:bg-stone-800 transition-colors cursor-pointer select-none text-[11px]"
+          className="inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-700 cursor-pointer select-none text-[11px]"
           title="Copy code"
         >
           {copied ? (
@@ -595,7 +595,7 @@ function AnswerText({ text, onCiteClick, activeCite }) {
             <thead className="bg-stone-50 text-stone-800 font-semibold" {...props} />
           ),
           th: ({ node, ...props }) => (
-            <th className="px-3.5 py-2.5 text-left text-[12px] font-semibold text-stone-800 uppercase tracking-wider border-b border-stone-200" {...props} />
+            <th className="px-3.5 py-2.5 text-left text-[12px] font-semibold text-stone-800 border-b border-stone-200" {...props} />
           ),
           td: ({ node, ...props }) => (
             <td className="px-3.5 py-2 text-stone-700 border-b border-stone-100 align-top leading-normal" {...props} />
@@ -981,7 +981,7 @@ function DocumentPicker({ files, selectedIds, onToggle, onClear, onConfirm, onUp
   return (
     <div ref={pickerRef} className="absolute bottom-full left-0 z-50 mb-3 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-[0_18px_55px_-18px_rgba(15,23,42,0.28)]">
       <input ref={fileInputRef} type="file" accept=".pdf,.csv,.xlsx,.xls,.docx,.json" className="hidden" onChange={handleUpload} />
-      <div className="flex items-start justify-between gap-3 border-b border-stone-100 bg-gradient-to-br from-white to-indigo-50/50 px-4 py-3.5">
+      <div className="flex items-start justify-between gap-3 border-b border-stone-100 bg-surface-secondary px-4 py-3.5">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-indigo-100 text-indigo-700"><Paperclip className="size-4" /></span>
@@ -1476,7 +1476,7 @@ function ChatInboxDashboard({
       {mobileShowSidebar && (
         <div
           onClick={() => setMobileShowSidebar(false)}
-          className="fixed inset-0 bg-stone-900/40 backdrop-blur-xs z-30 md:hidden"
+          className="fixed inset-0 bg-ink/25 z-30 md:hidden"
         />
       )}
 
@@ -1573,7 +1573,7 @@ function ChatInboxDashboard({
         {plan === "free" && queryLimit !== Infinity && (
           <div className="px-4 py-3 border-t border-stone-200 bg-white">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[11px] font-medium text-stone-400 uppercase tracking-wide">Monthly queries</span>
+              <span className="text-[11px] font-medium text-stone-400">Monthly queries</span>
               <span className="text-[11px] text-stone-400 tabular-nums">
                 {Math.min(queriesUsed, queryLimit)}/{queryLimit}
               </span>
@@ -1661,7 +1661,7 @@ function ChatInboxDashboard({
                   : "Ask anything using general knowledge, or attach documents for answers based on your course materials."}
               </p>
               <div className="w-full space-y-2 text-left">
-                <p className="text-[11.5px] font-medium text-stone-400 uppercase tracking-wide px-1">
+                <p className="text-[11.5px] font-medium text-stone-400 px-1">
                   Suggested Questions
                 </p>
                 {(scopedDocIds.length > 0
@@ -1779,7 +1779,7 @@ function ChatInboxDashboard({
                   type="button"
                   onClick={() => submitQuery()}
                   disabled={!!pipeline || !input.trim()}
-                  className="w-8 h-8 rounded-full bg-stone-900 hover:bg-slate-800 disabled:opacity-40 flex items-center justify-center text-white shrink-0 cursor-pointer disabled:cursor-not-allowed transition-colors"
+                  className="w-8 h-8 rounded-full bg-violet-600 hover:bg-violet-700 disabled:opacity-40 flex items-center justify-center text-white shrink-0 cursor-pointer disabled:cursor-not-allowed transition-colors"
                 >
                   <ArrowUp className="w-4 h-4" />
                 </button>
@@ -2093,7 +2093,7 @@ function CourseGroupCard({
       {/* Expanded Course Materials Table */}
       {isExpanded && (
         <div>
-          <div className="hidden md:flex items-center gap-3 pl-4 pr-3 py-1.5 bg-stone-50/40 text-[10.5px] font-medium text-stone-400 uppercase tracking-wide border-b border-stone-100">
+          <div className="hidden md:flex items-center gap-3 pl-4 pr-3 py-1.5 bg-stone-50/40 text-[10.5px] font-medium text-stone-400 border-b border-stone-100">
             <div style={{ width: 14 }} className="shrink-0" />
             <div style={{ width: 24 }} className="shrink-0" />
             <div className="flex-1 min-w-0">Document & Material Title</div>
@@ -2125,7 +2125,7 @@ function DeleteConfirmModal({ target, onCancel, onConfirm }) {
   const isBulk = Array.isArray(target);
   const label = isBulk ? `${target.length} files` : `"${target.name}"`;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 backdrop-blur-xs px-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/25 px-4">
       <div className="bg-white rounded-xl shadow-xl w-full max-w-sm p-5 border border-stone-200">
         <div className="flex items-start gap-3">
           <div className="w-9 h-9 rounded-full bg-rose-50 flex items-center justify-center shrink-0">
@@ -2487,7 +2487,7 @@ function RagFileManager({
                 key={t.id}
                 onClick={() => setView(t.id)}
                 className={`text-[13.5px] font-medium pb-3 border-b-2 transition-colors cursor-pointer ${
-                  view === t.id ? "border-stone-900 text-stone-900" : "border-transparent text-stone-400 hover:text-stone-600"
+                  view === t.id ? "border-violet-600 text-violet-700" : "border-transparent text-stone-400 hover:text-stone-600"
                 }`}
               >
                 {t.label}
@@ -2515,13 +2515,13 @@ function RagFileManager({
                   }}
                   onDragLeave={() => setIsDragging(false)}
                   onDrop={onDrop}
-                  className={`group relative overflow-hidden rounded-2xl border transition-all duration-200 ${
+                  className={`group relative overflow-hidden rounded-xl border transition-colors duration-150 ${
                     isDragging
-                      ? "border-indigo-400 bg-indigo-50/80 shadow-[0_0_0_4px_rgba(99,102,241,0.08)]"
-                      : "border-stone-200 bg-gradient-to-br from-white via-white to-indigo-50/40 hover:border-indigo-200 hover:shadow-[0_12px_35px_-24px_rgba(79,70,229,0.35)]"
+                      ? "border-violet bg-violet-light/50"
+                      : "border-line bg-surface hover:border-violet/30"
                   }`}
                 >
-                  <div className={`pointer-events-none absolute inset-x-0 top-0 h-1 transition-colors ${isDragging ? "bg-indigo-500" : "bg-gradient-to-r from-indigo-400/0 via-indigo-300/70 to-violet-400/0"}`} />
+                  <div className={`pointer-events-none absolute inset-x-0 top-0 h-1 transition-colors ${isDragging ? "bg-violet" : "bg-transparent"}`} />
                   <input
                     ref={inputRef}
                     type="file"
@@ -2531,8 +2531,8 @@ function RagFileManager({
                     onChange={(e) => e.target.files?.length && addFiles(e.target.files)}
                   />
                   <div className="flex flex-col items-center justify-center px-4 py-5 text-center sm:px-6 sm:py-6">
-                    <div className={`mb-3 grid size-12 place-items-center rounded-2xl border shadow-sm transition-all duration-200 ${
-                      isDragging ? "scale-105 border-indigo-200 bg-white text-indigo-700" : "border-indigo-100 bg-indigo-50/80 text-indigo-600 group-hover:-translate-y-0.5 group-hover:bg-white"
+                    <div className={`mb-3 grid size-12 place-items-center rounded-xl border transition-colors duration-150 ${
+                      isDragging ? "border-violet/30 bg-white text-violet-dark" : "border-line bg-surface-secondary text-muted"
                     }`}>
                       {uploading || syncingGcr ? <Loader2 className="size-5 animate-spin" /> : <UploadCloud className="size-5" />}
                     </div>
@@ -2553,7 +2553,7 @@ function RagFileManager({
 
                     <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
                       {["PDF", "DOCX", "PPTX", "CSV", "Excel", "JSON"].map((format) => (
-                        <span key={format} className="rounded-md border border-stone-200/80 bg-white/80 px-1.5 py-0.5 text-[9px] font-semibold tracking-wide text-stone-400">{format}</span>
+                        <span key={format} className="rounded-md border border-stone-200/80 bg-white/80 px-1.5 py-0.5 text-[9px] font-semibold text-stone-400">{format}</span>
                       ))}
                     </div>
 
@@ -2562,7 +2562,7 @@ function RagFileManager({
                         type="button"
                         onClick={() => inputRef.current?.click()}
                         disabled={uploading || syncingGcr}
-                        className="inline-flex h-9 items-center gap-2 rounded-xl bg-stone-900 px-4 text-[11.5px] font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex h-9 items-center gap-2 rounded-xl bg-violet-600 px-4 text-[11.5px] font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <UploadCloud className="size-3.5" />
                         {uploading ? "Uploading…" : "Browse files"}
@@ -2601,7 +2601,7 @@ function RagFileManager({
                       key={tab.id}
                       onClick={() => setStatusFilter(tab.id)}
                       className={`text-[12px] sm:text-[12.5px] font-medium px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border transition-colors cursor-pointer whitespace-nowrap ${
-                        statusFilter === tab.id ? "bg-stone-900 text-white border-stone-900" : "border-stone-200 text-stone-500 hover:bg-stone-50"
+                        statusFilter === tab.id ? "bg-violet-600 text-white border-violet-600" : "border-stone-200 text-stone-500 hover:bg-stone-50"
                       }`}
                     >
                       {tab.label}
@@ -2665,7 +2665,7 @@ function RagFileManager({
             </div>
 
             {selectedIds.size > 0 && (
-              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-stone-900 text-white rounded-full pl-4 pr-2 py-2 flex items-center gap-3 shadow-xl z-10 animate-slide-up">
+              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full border border-stone-200 bg-white pl-4 pr-2 py-2 text-stone-700 flex items-center gap-3 shadow-lg z-10 animate-slide-up">
                 <span className="text-[13px] font-medium">{selectedIds.size} selected</span>
                 <button
                   type="button"

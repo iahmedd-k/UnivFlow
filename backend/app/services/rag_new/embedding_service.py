@@ -106,6 +106,74 @@ class HuggingFaceEmbeddingProvider(EmbeddingProvider):
         raise EmbeddingError(f"Hugging Face API failed across endpoints: {last_error}")
 
 
+class GeminiEmbeddingProvider(EmbeddingProvider):
+    """Embedding provider backed by the Google Gemini API (no local ML weights)."""
+
+    _DEFAULT_MODEL = "gemini-embedding-001"
+    _BATCH_LIMIT = 100
+
+    def __init__(
+        self,
+        api_key: str,
+        model: str = _DEFAULT_MODEL,
+        dimension: int = 768,
+        base_url: str = "https://generativelanguage.googleapis.com/v1beta",
+    ):
+        self.api_key = api_key
+        cleaned_model = (model or "").strip()
+        if cleaned_model.startswith("models/"):
+            cleaned_model = cleaned_model[len("models/"):]
+        if not cleaned_model or "/" in cleaned_model:
+            cleaned_model = self._DEFAULT_MODEL
+        self.model = cleaned_model
+        self.dimension = dimension
+        self.base_url = base_url.rstrip("/")
+        self._client = httpx.Client(timeout=120.0)
+
+    def embed(self, texts: list[str]) -> list[list[float]]:
+        if not texts:
+            return []
+
+        url = f"{self.base_url}/models/{self.model}:batchEmbedContents"
+        headers = {
+            "x-goog-api-key": self.api_key,
+            "Content-Type": "application/json",
+        }
+
+        vectors: list[list[float]] = []
+        for start in range(0, len(texts), self._BATCH_LIMIT):
+            batch = texts[start : start + self._BATCH_LIMIT]
+            payload = {
+                "requests": [
+                    {
+                        "model": f"models/{self.model}",
+                        "content": {"parts": [{"text": text}]},
+                        "outputDimensionality": self.dimension,
+                    }
+                    for text in batch
+                ]
+            }
+            try:
+                response = self._client.post(url, json=payload, headers=headers)
+            except Exception as exc:
+                raise EmbeddingError(f"Gemini embedding request failed: {exc}") from exc
+
+            if response.status_code != 200:
+                raise EmbeddingError(
+                    f"Gemini embedding API returned HTTP {response.status_code}: {response.text}"
+                )
+
+            data = response.json()
+            embeddings = data.get("embeddings")
+            if not isinstance(embeddings, list):
+                raise EmbeddingError(
+                    f"Unexpected Gemini embedding response format: {type(data).__name__}"
+                )
+            vectors.extend(item["values"] for item in embeddings)
+
+        return vectors
+
+
 class SimpleHashEmbeddingProvider(EmbeddingProvider):
     """Lightweight, zero-dependency embedding provider using feature hashing.
 
@@ -196,6 +264,17 @@ class EmbeddingService:
                         base_url=settings.huggingface_inference_url,
                     )
                 raise EmbeddingError(f"Local embedding provider failed: {exc}") from exc
+
+        if provider_name == "gemini":
+            if not settings.gemini_api_key:
+                raise EmbeddingError(
+                    "GEMINI_API_KEY is required for the gemini embedding provider"
+                )
+            return GeminiEmbeddingProvider(
+                api_key=settings.gemini_api_key,
+                model=settings.embedding_model,
+                dimension=settings.embedding_dimension,
+            )
 
         if provider_name == "huggingface":
             if not settings.huggingface_token:
