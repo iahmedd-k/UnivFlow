@@ -12,7 +12,11 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlparse
 
-from playwright.async_api import TimeoutError as PlaywrightTimeoutError, async_playwright
+try:
+    from playwright.async_api import TimeoutError as PlaywrightTimeoutError, async_playwright
+except ImportError:  # pragma: no cover - optional headless browser dependency
+    PlaywrightTimeoutError = TimeoutError  # type: ignore[misc, assignment]
+    async_playwright = None  # type: ignore[assignment]
 
 from app.core.config import settings
 

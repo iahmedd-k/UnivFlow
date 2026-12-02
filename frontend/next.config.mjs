@@ -1,5 +1,5 @@
 /** @type {import('next').NextConfig} */
-const PRODUCTION_API_URL = 'https://univlfow.koreacentral.cloudapp.azure.com/api/v1';
+const PRODUCTION_API_URL = 'https://32.236.81.97.sslip.io/api/v1';
 const LOCAL_API_URL = 'http://localhost:8000/api/v1';
 
 const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL;

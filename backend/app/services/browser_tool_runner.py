@@ -13,7 +13,11 @@ import time
 from typing import Any, Dict, List, Optional
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
+try:
+    from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
+except ImportError:  # pragma: no cover - optional headless browser dependency
+    sync_playwright = None  # type: ignore[assignment]
+    PlaywrightTimeoutError = TimeoutError  # type: ignore[misc, assignment]
 
 from app.services.terminal_renderer import TerminalCardRenderer
 

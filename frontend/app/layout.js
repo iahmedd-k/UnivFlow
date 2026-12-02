@@ -8,14 +8,12 @@ const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-sans',
-  weight: ['300', '400', '500', '600', '700', '800'],
 });
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-heading',
-  weight: ['500', '600', '700', '800'],
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://univ-flow-bt12.vercel.app";
